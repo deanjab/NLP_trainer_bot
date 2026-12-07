@@ -43,7 +43,11 @@ async def run() -> None:
 
     db = Database(settings.db_path)
     if Path(settings.dataset_path).exists():
-        res = db.upsert_cards(load_cards(settings.dataset_path))
+        cards = load_cards(settings.dataset_path)
+        with_theses = sum(1 for c in cards if c.theses)
+        logging.info("Тезисы есть у %d из %d вопросов%s", with_theses, len(cards),
+                     "" if with_theses else " (запусти python -m prep theses локально и закоммить cards.json)")
+        res = db.upsert_cards(cards)
         logging.info("Датасет %s: новых %d, изменённых %d, без изменений %d, убрано %d",
                      settings.dataset_path, res.added, res.updated, res.unchanged, res.removed)
     else:
