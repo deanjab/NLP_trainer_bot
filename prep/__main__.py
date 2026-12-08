@@ -55,7 +55,7 @@ def main() -> None:
         print(f"{out}: всего {st['total']} (новых {st['new']}, изменённых {st['changed']}, "
               f"удалённых {st['removed']}); тезисы сохранены у {st['kept_theses']}; "
               f"пар полный+краткий {st.get('paired', 0)}, без полного {st.get('short_only', 0)}, "
-              f"склеено цитат {st.get('full_only_merged', 0)}")
+              f"склеено цитат {st.get('full_only_merged', 0)}; с уровнем важности {st.get('with_importance', 0)}")
 
     def do_theses(limit=None, force=False) -> None:
         if not s.llm_api_key:

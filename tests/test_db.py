@@ -65,3 +65,43 @@ def test_theses_stored(tmp_path):
     db.upsert_cards(cards)
     c = db.get_card(cards[0].id)
     assert (c.short_md, c.theses) == ("short", ["t1", "t2"])
+
+
+def test_server_theses_survive_reload(tmp_path):
+    db, cards = make_db(tmp_path)
+    db.set_theses(cards[0].id, ["t1", "t2"])
+    assert db.missing_theses_ids() == [cards[1].id, cards[2].id]
+    db.upsert_cards(cards)  # restart with the same dataset (no theses inside)
+    assert db.get_card(cards[0].id).theses == ["t1", "t2"]
+    _, changed = parse_markdown(PAGE.replace("A1", "A1 new"))
+    db.upsert_cards(changed)  # text changed: old theses are stale
+    assert db.get_card(cards[0].id).theses == []
+
+
+def test_importance_queries(tmp_path):
+    db, cards = make_db(tmp_path)
+    cards[0].importance, cards[2].importance = "red", "red"
+    db.upsert_cards(cards)
+    db.add_attempt(cards[2].id, 9.0, "train", now=NOW)
+    assert db.importance_counts() == {"red": (2, 1), "": (1, 0)}
+    assert db.importance_ids("red", unseen=True) == [cards[0].id]
+    assert db.importance_ids("red", unseen=False) == [cards[2].id]
+    assert [r[2] for r in db.question_list(subtopic_id=cards[0].subtopic_id)] == ["red", ""]
+
+
+def test_old_database_gets_importance_column(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    con = sqlite3.connect(path)
+    con.execute("""CREATE TABLE cards (id TEXT PRIMARY KEY, topic_id TEXT NOT NULL, subtopic_id TEXT NOT NULL,
+        section TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL, subtopic TEXT NOT NULL DEFAULT '',
+        question TEXT NOT NULL, answer_md TEXT NOT NULL, short_md TEXT, theses_json TEXT, source_url TEXT,
+        position INTEGER NOT NULL DEFAULT 0, content_hash TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
+        updated_at REAL NOT NULL)""")
+    con.commit()
+    con.close()
+    db = Database(path)
+    _, cards = parse_markdown(PAGE)
+    cards[0].importance = "yellow"
+    db.upsert_cards(cards)
+    assert db.get_card(cards[0].id).importance == "yellow"

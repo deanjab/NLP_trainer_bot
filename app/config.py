@@ -37,6 +37,7 @@ class Settings:
     stt_model: str = "whisper-large-v3-turbo"
 
     blitz_size: int = 10
+    auto_theses: bool = True  # extract missing theses in the background on the server
 
 
 
@@ -60,4 +61,5 @@ def load_settings() -> Settings:
         theses_model=env("THESES_MODEL", "openai/gpt-oss-20b"),
         stt_model=env("STT_MODEL", "whisper-large-v3-turbo"),
         blitz_size=int(env("BLITZ_SIZE", "10")),
+        auto_theses=env("AUTO_THESES", "1").strip().lower() not in ("0", "false", "no", ""),
     )

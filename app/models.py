@@ -35,6 +35,8 @@ class Card:
     # Filled from the DB / LLM enrichment
     short_md: str | None = None
     theses: list[str] = field(default_factory=list)
+    # red | yellow | green | gray: how often the question comes up in interviews
+    importance: str = ""
 
     @property
     def topic_id(self) -> str:
@@ -67,6 +69,7 @@ class Card:
             "hash": self.hash,
             "short_md": self.short_md,
             "theses": self.theses,
+            "importance": self.importance,
         }
 
     @classmethod
@@ -81,4 +84,5 @@ class Card:
             position=d.get("position", 0),
             short_md=d.get("short_md"),
             theses=list(d.get("theses") or []),
+            importance=d.get("importance") or "",
         )

@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
 from collections import defaultdict
@@ -92,7 +93,18 @@ def collect(raw_dir: Path) -> tuple[list[Card], dict[str, int]]:
     return cards, dict(total)
 
 
-def build(raw_dir: Path, out: Path) -> dict[str, int]:
+IMPORTANCE_LEVELS = ("red", "yellow", "green", "gray")
+
+
+def load_importance(path: Path) -> dict[str, str]:
+    """``{card_id: level}`` from ``importance.json`` (made from the interview statistics)."""
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.items() if v in IMPORTANCE_LEVELS}
+
+
+def build(raw_dir: Path, out: Path, importance_path: Path | None = None) -> dict[str, int]:
     cards, merge_stats = collect(raw_dir)
     if not cards:
         raise RuntimeError(f"В {raw_dir} нет вопросов.")
@@ -114,6 +126,10 @@ def build(raw_dir: Path, out: Path) -> dict[str, int]:
             c.theses = prev.theses
             stats["kept_theses"] += 1
         unique.append(c)
+    importance = load_importance(importance_path or out.with_name("importance.json"))
+    for c in unique:
+        c.importance = importance.get(c.id, "")
+    stats["with_importance"] = sum(1 for c in unique if c.importance)
     stats["total"] = len(unique)
     stats["removed"] = len(set(old) - seen)
     save_cards(unique, out)
