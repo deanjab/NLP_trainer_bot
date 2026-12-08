@@ -49,9 +49,10 @@ def btn(text: str, cb: CallbackData | None = None, url: str | None = None) -> In
 
 
 def mark(avg: float | None) -> str:
+    """Progress mark. Not circles, so it is never confused with the importance circles."""
     if avg is None:
-        return "⚪"
-    return "🟢" if avg >= 8 else "🟡" if avg >= 5 else "🔴"
+        return "🆕"
+    return "✅" if avg >= 8 else "⚠️" if avg >= 5 else "❌"
 
 
 def main_menu() -> InlineKeyboardMarkup:
@@ -71,8 +72,12 @@ def topics_kb(rows: list[tuple[str, str, int, float | None, int]]) -> InlineKeyb
     return InlineKeyboardMarkup(inline_keyboard=kb)
 
 
-def subtopics_kb(topic_id: str, rows: list[tuple[str, str, int, float | None, int]]) -> InlineKeyboardMarkup:
+def subtopics_kb(topic_id: str, rows: list[tuple[str, str, int, float | None, int]],
+                 hot: tuple[int, int] = (0, 0)) -> InlineKeyboardMarkup:
+    """``hot``: (total, answered) of the topic's 🔴+🟡 questions; the button is hidden when empty."""
     kb = [[btn("▶️ Все подтемы вперемешку", Start(mode="train", topic_id=topic_id))]]
+    if hot[0]:
+        kb.append([btn(f"⭐ Важные (🔴+🟡 темы) · {hot[1]}/{hot[0]}", Start(mode="hot", topic_id=topic_id))])
     kb += [[btn(f"{mark(avg)} {name} · {ans}/{n}", Start(mode="train", subtopic_id=sid))]
            for sid, name, n, avg, ans in rows]
     kb.append([btn("📋 Выбрать конкретный вопрос", QList(topic_id=topic_id))])

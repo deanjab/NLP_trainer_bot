@@ -104,7 +104,8 @@ def load_importance(path: Path) -> dict[str, str]:
     return {k: v for k, v in data.items() if v in IMPORTANCE_LEVELS}
 
 
-def build(raw_dir: Path, out: Path, importance_path: Path | None = None) -> dict[str, int]:
+def build(raw_dir: Path, out: Path, importance_path: Path | None = None,
+          topic_importance_path: Path | None = None) -> dict[str, int]:
     cards, merge_stats = collect(raw_dir)
     if not cards:
         raise RuntimeError(f"В {raw_dir} нет вопросов.")
@@ -127,8 +128,10 @@ def build(raw_dir: Path, out: Path, importance_path: Path | None = None) -> dict
             stats["kept_theses"] += 1
         unique.append(c)
     importance = load_importance(importance_path or out.with_name("importance.json"))
+    topic_importance = load_importance(topic_importance_path or out.with_name("topic_importance.json"))
     for c in unique:
         c.importance = importance.get(c.id, "")
+        c.topic_importance = topic_importance.get(c.id, "")
     stats["with_importance"] = sum(1 for c in unique if c.importance)
     stats["total"] = len(unique)
     stats["removed"] = len(set(old) - seen)

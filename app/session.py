@@ -63,12 +63,19 @@ class Session:
 def build_queue(db: Database, mode: str, topic_id: str | None = None, subtopic_id: str | None = None,
                 rng: random.Random | None = None) -> list[str]:
     """``train``: unanswered questions first, each group in random order.
+    ``hot``: the topic's 🔴+🟡 questions (importance within the topic), unanswered first.
     ``repeat``: due for repetition, then weak ones."""
     rng = rng or random.Random()
     if mode == "train":
         unseen = db.unseen_ids(topic_id, subtopic_id)
         seen_set = set(unseen)
         rest = [i for i in db.card_ids(topic_id, subtopic_id) if i not in seen_set]
+        rng.shuffle(unseen)
+        rng.shuffle(rest)
+        return unseen + rest
+    if mode == "hot":  # the topic's 🔴+🟡 questions, levels counted within the topic
+        unseen = db.topic_hot_ids(topic_id, unseen=True)
+        rest = db.topic_hot_ids(topic_id, unseen=False)
         rng.shuffle(unseen)
         rng.shuffle(rest)
         return unseen + rest

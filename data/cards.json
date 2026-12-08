@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated_at": "2026-12-08T11:58:31",
+ "generated_at": "2026-12-08T12:15:58",
  "count": 396,
  "cards": [
   {
@@ -23,7 +23,8 @@
     "На обучении BatchNorm использует статистики текущего батча и обновляет скользящие средние $\\mu_{run}$ и $\\sigma^2_{run}$; на инференсе применяются накопленные средние и дисперсии, чтобы выход был детерминированным независимо от размера батча",
     "BatchNorm обычно ставится между линейным (или свёрточным) слоем и активацией; в NLP и трансформерах чаще заменяется LayerNorm"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "4b587e3e6828",
@@ -47,7 +48,8 @@
     "На инференсе часто batch size = 1, поэтому BatchNorm становится шумным и нестабильным, тогда как LayerNorm работает одинаково на обучении и инференсе.",
     "В современных LLM часто используют упрощённую RMSNorm (только деление на корень из среднего квадрата), которая дешевле и стабильно."
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "ab7c114f2197",
@@ -71,7 +73,8 @@
     "Типичное значение $p$ — 0.1 в трансформерах, до 0.5 в полносвязных слоях; в предобучении больших LLM dropout часто отключают, но при fine‑tuning на малых данных используют.",
     "Dropout снижает переобучение, заставляя сеть не полагаться на конкретные нейроны, и обеспечивает более обобщённую модель."
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "41e67611aef5",
@@ -93,7 +96,8 @@
     "Параметры $\\eta=10^{-3}$, $\\beta_1=0.9$, $\\beta_2=0.999$, $\\varepsilon=10^{-8}$ являются дефолтными, но для LLM часто ставят $\\beta_2=0.95$ и уменьшают learning rate.",
     "Adam сочетает идеи Momentum (первый момент) и RMSProp (второй момент), обеспечивая как инерцию, так и адаптивный масштаб шага."
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "19eca88c3f6e",
@@ -115,7 +119,8 @@
     "Практически weight decay 0.01–0.1, а bias и LayerNorm обычно исключаются из него, так как их регуляризация ухудшает нормализацию",
     "AdamW стал стандартом для BERT, GPT, ViT и LLM после статьи Loshchilov & Hutter (2017)"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "dd6cfce19de4",
@@ -138,7 +143,8 @@
     "SwiGLU – gated‑вариант, где одна ветка проходит через SiLU, а другая – линейно, результат – их поэлементное произведение; это обеспечивает более выразительный MLP и стабильно лучшее качество при том же бюджете",
     "Сейчас стандартом в LLM (PaLM, LLaMA, Mistral, Qwen) является SwiGLU, где скрытая размерность MLP обычно уменьшается до ~2/3 от 4d, чтобы сохранить число параметров"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "919e8540e509",
@@ -162,7 +168,8 @@
     "Для $z = Wx + b$, $y = \\sigma(z)$: $\\frac{\\partial L}{\\partial W} = \\frac{\\partial L}{\\partial y} \\cdot \\sigma'(z) \\cdot x^T$, а в предыдущий слой уходит $W^T\\left(\\frac{\\partial L}{\\partial y} \\cdot \\sigma'(z)\\right)$",
     "Перемножение многих локальных производных объясняет затухание и взрыв градиентов в глубоких сетях; во фреймворках это автоматизирует autograd"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "ca4d4c3847de",
@@ -187,7 +194,8 @@
     "Cosine decay — плавное снижение LR по косинусной кривой, иногда с рестартами",
     "OneCycle — один цикл: разгон LR, затем спад, часто используется в CNN и LLM"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "4d932e7dbee7",
@@ -210,7 +218,8 @@
     "После warmup обычно применяется decay (линейный или косинусный); типичная схема для трансформеров — linear warmup + linear/​cosine decay",
     "Длина warmup — гиперпараметр, обычно 3–10 % от общего числа шагов; слишком короткий warmup не стабилизирует, слишком длинный тратит время на медленное обучение"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e82a3a5237db",
@@ -235,7 +244,8 @@
     "Увеличение объёма и разнообразия данных (аугментации, смешивание с общими датасетами, multi‑task) уменьшает вероятность переобучения.",
     "Ограничение обучаемых параметров (заморозка слоёв, PEFT‑методы вроде LoRA) снижает как переобучение, так и катастрофическое забывание."
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "d1b33439b2cc",
@@ -259,7 +269,8 @@
     "При смешанной точности сначала нужно unscale градиенты, а затем применять клиппинг, чтобы корректно ограничить их норму",
     "Логирование нормы градиента позволяет раннее обнаружение всплесков и потенциальной нестабильности обучения"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "ed2f5999df39",
@@ -283,7 +294,8 @@
     "В трансформерах и LLM обычно применяют нормальное распределение с фиксированным малым $\\sigma$ (≈0.02) и масштабируют выходные проекции на $1/\\sqrt{2N}$, где $N$ – число слоёв, чтобы избежать роста дисперсии из‑за residual‑connections.",
     "Bias‑ы обычно инициализируются нулями, а residual‑connections и нормализация обеспечивают стабильность глубокой сети."
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "74c63f8b631e",
@@ -304,7 +316,8 @@
     "Глубокие модели требуют больше вычислительных ресурсов: увеличивается время шага, latency инференса и память под активации, что компенсируется gradient checkpointing и pipeline parallelism",
     "При фиксированном бюджете параметров необходимо балансировать глубину и ширину: слишком глубокая и узкая модель плохо параллелится и оптимизируется, слишком широкая и мелкая хуже строит иерархию признаков"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "3b00164e2bf0",
@@ -327,7 +340,8 @@
     "Используется почти во всех больших моделях (LLM), часто в сочетании со смешанной точностью, ZeRO, FSDP.",
     "В Hugging Face включается через `model.gradient_checkpointing_enable()` или `gradient_checkpointing=True` в Trainer, при этом обычно отключают KV‑кэш (`use_cache=False`)."
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "34ebec659667",
@@ -352,7 +366,8 @@
     "Обновить веса через optimizer.step()",
     "Опционально обновить LR через scheduler.step()"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "953b57b0b691",
@@ -375,7 +390,8 @@
     "`no_grad` не заменяет `model.eval()`: eval переключает поведение слоёв (dropout, BatchNorm), для инференса нужны оба",
     "`torch.inference_mode()` — более строгий и быстрый вариант"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "fd696e61a447",
@@ -398,7 +414,8 @@
     "Параметры свёрточного слоя: число фильтров, размер ядра, stride, padding; pooling уменьшает пространственный размер",
     "Известные архитектуры: LeNet, AlexNet, VGG, ResNet с residual connections; сейчас с CNN конкурируют ViT"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e4b6c9d634b4",
@@ -421,7 +438,8 @@
     "Early stopping по валидации и label smoothing (снижает переуверенность)",
     "Ограничение ёмкости (заморозка слоёв, PEFT), шум, ансамбли и усреднение весов (SWA, EMA)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "01f1ae89baca",
@@ -444,7 +462,8 @@
     "Инференс: около 2 байт на параметр в BF16, около 0.5 в INT4, плюс KV-cache",
     "Уменьшить память: gradient checkpointing, accumulation, 8-битные оптимизаторы, LoRA/QLoRA, ZeRO/FSDP, offloading"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e39309d202f0",
@@ -467,7 +486,8 @@
     "FP8 (Hopper, Blackwell) в форматах E4M3 (forward) и E5M2 (градиенты) требует масштабирующих коэффициентов на тензор или блок",
     "FP8 используют через Transformer Engine; в FP8 обучена DeepSeek-V3"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "9c8e5adda2ce",
@@ -490,7 +510,8 @@
     "Нет семантики: синонимы — ортогональные измерения; слова вне словаря (OOV) теряются",
     "Частые неинформативные слова доминируют — это исправляет TF-IDF"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "cefb9a414eec",
@@ -514,7 +535,8 @@
     "Применяется в классификации, кластеризации, поиске и ранжировании (идея лежит в основе BM25)",
     "Ограничения как у BoW: нет порядка слов и семантики, высокая размерность"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "1f74b4994750",
@@ -537,7 +559,8 @@
     "TF нормирует на длину документа, поэтому длинные тексты не получают преимущество",
     "Остаются ограничения BoW: нет порядка слов и семантики, высокая размерность, OOV не учитываются"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "f5e5553f2119",
@@ -560,7 +583,8 @@
     "Обучение — максимизация правдоподобия с softmax по скалярным произведениям; полный softmax дорог, поэтому negative sampling или hierarchical softmax",
     "Результат — статические эмбеддинги с линейной арифметикой («король − мужчина + женщина ≈ королева»)"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "1a4b5ec9195a",
@@ -584,7 +608,8 @@
     "Негативы сэмплируются из униграммного распределения в степени 3/4, чтобы смягчить доминирование частых слов",
     "Обучение ускоряется на порядки при хорошем качестве эмбеддингов"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "0f5990ab9d09",
@@ -606,7 +631,8 @@
     "Контекст используется только как сигнал при обучении, при применении вектор от окружения не зависит",
     "Проблему решили контекстные модели (ELMo, BERT, GPT): представление каждого вхождения считается заново с учётом предложения"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "5e2a23028d6d",
@@ -630,7 +656,8 @@
     "GloVe быстро обучается и параллелится на готовой матрице, но матрица требует памяти",
     "По качеству модели близки, обе дают статические эмбеддинги без учёта контекста"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "bcafae7ff585",
@@ -654,7 +681,8 @@
     "Цена — больше памяти и медленнее обучение; контекст, как и Word2Vec, не учитывает",
     "Известен также как быстрый и сильный бейзлайн для классификации текстов"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "df65e004a66a",
@@ -677,7 +705,8 @@
     "Варианты: выход на каждом шаге, выход по последнему состоянию, encoder-decoder; бывают двунаправленные RNN",
     "Минусы: затухание и взрыв градиентов в BPTT, слабая долгосрочная память, вычисления последовательны и плохо параллелятся"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "740126efc922",
@@ -700,7 +729,8 @@
     "Наивный dropout на рекуррентных связях разрушает память — используют dropout на входах/выходах или variational dropout",
     "Решения: LSTM и GRU, clipping, truncated BPTT, а в итоге переход к attention и трансформерам"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "2d56ecc9bdef",
@@ -723,7 +753,8 @@
     "При forget gate около 1 градиент течёт назад почти без затухания (карусель постоянной ошибки)",
     "Взрыв градиентов LSTM не устраняет, clipping всё равно нужен; упрощённый вариант — GRU с двумя гейтами"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "914114e78ee1",
@@ -747,7 +778,8 @@
     "Любой токен связан с любым напрямую, всё считается параллельно, веса зависят от входа",
     "Цена — квадратичные время и память по длине; порядок токенов не виден, нужны позиционные кодировки"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "ffe8d2a917bb",
@@ -770,7 +802,8 @@
     "Каждый токен одновременно задаёт запрос и служит ключом и значением; матрицы обучаются под задачу",
     "В multi-head у каждой головы свои проекции и свой тип отношений"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "6d3306400f69",
@@ -794,7 +827,8 @@
     "Деление на $\\sqrt{d_k}$ возвращает дисперсию скоров примерно к 1 независимо от размерности",
     "Делят на размерность key одной головы, а не на $d_{model}$"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "27a7bb9f60d4",
@@ -817,7 +851,8 @@
     "Вычислительно MHA стоит почти как одна голова полной размерности; реализуется одной матрицей и reshape",
     "Часть голов можно обрезать почти без потерь; головы порождают KV-кэш, отсюда MQA и GQA"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "f6b224a74756",
@@ -840,7 +875,8 @@
     "Матрица внимания прямоугольная (длина декодера × длина энкодера), маска будущего не нужна, только паддинг",
     "Применяется в мультимодальных и диффузионных моделях; decoder-only LLM cross-attention не используют"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "3ae4e4c87786",
@@ -863,7 +899,8 @@
     "Маска позволяет обучаться на всей последовательности параллельно за один проход (teacher forcing)",
     "На пошаговом инференсе с KV-кэшем маска для нового токена не нужна, но нужна при prefill и батчинге с паддингом"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "92ca8ac0462a",
@@ -886,7 +923,8 @@
     "Качество: модели плохо экстраполируют за обучающую длину и хуже используют середину контекста (lost in the middle)",
     "Решения: FlashAttention, GQA, sparse и sliding-window attention, RoPE scaling"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "61abbeb52dff",
@@ -910,7 +948,8 @@
     "Оптимизации инференса: MQA и GQA с общими K и V для групп голов, PagedAttention в vLLM",
     "Альтернативы с линейной сложностью — state space модели (Mamba) и гибриды с attention"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "02b8802b90fe",
@@ -934,7 +973,8 @@
     "MHA-модель можно перевести в GQA усреднением K и V внутри группы и небольшим дообучением (uptraining)",
     "GQA — стандарт открытых LLM (LLaMA 2 70B, LLaMA 3, Mistral, Qwen), MQA применялась в PaLM и Falcon"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "d25cef9dbc89",
@@ -958,7 +998,8 @@
     "Выход декодера проецируется в размер словаря (часто с общими весами с эмбеддингами), softmax даёт распределение следующего токена",
     "Обучение — teacher forcing под causal-маской с кросс-энтропией; инференс — генерация по одному токену (greedy, beam search, sampling)"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "0a7cc741b2f4",
@@ -982,7 +1023,8 @@
     "Encoder-decoder естественен для seq2seq: перевод, суммаризация, перефразирование",
     "Коротко: энкодер — понимание, декодер — генерация, вместе — преобразование последовательности"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "c4c38dfdc73c",
@@ -1006,7 +1048,8 @@
     "Encoder-only даёт лучшие представления для понимания, decoder-only — генерацию и масштабирование",
     "Гибридные задачи: span corruption в T5 и denoising в BART"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "7b044e074d39",
@@ -1029,7 +1072,8 @@
     "Слою проще выучить отклонение от тождества; бесполезный слой может выдавать около нуля",
     "В начале обучения сеть близка к тождественному отображению, что стабилизирует старт; вместе с pre-LN — основа стабильного обучения"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "fc22fa1b24c6",
@@ -1052,7 +1096,8 @@
     "Активации: ReLU в оригинале, GELU в BERT и GPT-2, SwiGLU в современных LLM (LLaMA, Mistral, Qwen)",
     "В MoE-моделях FFN заменяют набором экспертов, роутер выбирает несколько для каждого токена"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "9096f8b2a0ca",
@@ -1075,7 +1120,8 @@
     "RoPE — стандарт современных LLM (LLaMA, Mistral, Qwen)",
     "Тренд к относительным схемам: для языка важнее взаимное расстояние, и они лучше переносятся на длинные контексты"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "e047c19d2214",
@@ -1099,7 +1145,8 @@
     "Параметров нет, векторы вычислимы для любой позиции, но экстраполяция за обучающую длину работает плохо",
     "Идея вращений с разными частотами легла в основу RoPE"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "fe014abf32a7",
@@ -1123,7 +1170,8 @@
     "Нет встроенной структуры относительных смещений — модель сама должна выучить близость позиций",
     "Плохо масштабируются на длину, поэтому современные LLM перешли на RoPE"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "094a81ef1613",
@@ -1147,7 +1195,8 @@
     "Даёт относительность из коробки, затухание взаимодействия с расстоянием, совместим с KV-кэшем и FlashAttention",
     "Контекст расширяют масштабированием частот: position interpolation, NTK-aware scaling, YaRN"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "da42484ef558",
@@ -1171,7 +1220,8 @@
     "DeBERTa разделяет взаимодействия содержания и позиции; RoPE реализует относительность через повороты",
     "Модель обобщает позиционные закономерности независимо от абсолютного положения ценой усложнения attention"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "10ebc2d1fc18",
@@ -1194,7 +1244,8 @@
     "Относительные схемы кодируют расстояние, а набор расстояний одинаков в коротких и длинных текстах",
     "Дальние расстояния можно объединять в корзины (T5) или штрафовать (ALiBi), RoPE удобно растягивать масштабированием частот"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "327d416919dd",
@@ -1217,7 +1268,8 @@
     "Оригинальный Transformer — синусоидальные кодировки, BLOOM и MPT — ALiBi",
     "Тренд — от абсолютных к относительным, RoPE стал стандартом"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "3720c1f78569",
@@ -1241,7 +1293,8 @@
     "В предобучении батч — миллионы токенов на шаг через data parallelism и gradient accumulation",
     "Короткие документы склеивают в последовательности фиксированной длины (packing), чтобы не тратить вычисления на паддинг"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "db981229dfbe",
@@ -1265,7 +1318,8 @@
     "Паддинг исключают из лосса (метка −100 в PyTorch и Hugging Face)",
     "Чтобы меньше тратить на паддинг, группируют примеры близкой длины и используют packing"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "796ba5ad3786",
@@ -1287,7 +1341,8 @@
     "RoPE ничего не добавляет к эмбеддингам, а поворачивает Q и K в каждом слое attention, скалярное произведение зависит от относительного расстояния",
     "ALiBi и T5 relative bias добавляют смещение к скорам attention в зависимости от расстояния"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "1a277fc27f42",
@@ -1309,7 +1364,8 @@
     "YaRN масштабирует частоты по-разному и добавляет температурную поправку attention, расширяет контекст в 8–32 раза",
     "После масштабирования модель дообучают на длинных текстах и проверяют на Needle in a Haystack и RULER"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "23aaa4798092",
@@ -1331,7 +1387,8 @@
     "Дальше BERT (encoder-only, MLM) и GPT (decoder-only), T5, GPT-3 и законы масштабирования, ChatGPT с RLHF",
     "Трансформеры доминируют, потому что параллельно обучаются, хорошо масштабируются и универсальны для разных модальностей"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "ab8eb43fe0a2",
@@ -1354,7 +1411,8 @@
     "LM-head даёт логиты (B, T, V); на инференсе берутся логиты последней позиции",
     "Матрица скоров T×T объясняет квадратичную стоимость attention по длине"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "a977e517b93f",
@@ -1377,7 +1435,8 @@
     "На инференсе растёт KV-cache, нужен позиционный энкодинг, есть проблемы экстраполяции на длину",
     "Недостатки породили линейный attention и SSM (Mamba, RWKV)"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "48430a6e4201",
@@ -1400,7 +1459,8 @@
     "В памяти нужны все эксперты, expert parallelism добавляет all-to-all коммуникацию",
     "Shared expert обрабатывает каждый токен и хранит общие знания"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "a91ba116210a",
@@ -1422,7 +1482,8 @@
     "Сигмоида применяется в multi-label задачах, softmax когда класс ровно один",
     "Для стабильности из логитов вычитают максимум; лосс считают через log-softmax / log-sum-exp"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "432f9cff9da7",
@@ -1446,7 +1507,8 @@
     "Top-k оставляет k самых вероятных токенов, top-p — минимальный набор с суммарной вероятностью не меньше p",
     "Для чатов обычно top-p около 0.9 и temperature 0.7–0.9, для кода и фактов — низкая температура или greedy"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "90b58b73ab78",
@@ -1469,7 +1531,8 @@
     "Температура не меняет порядок токенов, только степень доминирования лидера",
     "Для кода и фактов берут низкую T (0.2–0.5), для диалога 0.7–0.9; часто комбинируют с top-p"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "55db2b42b78a",
@@ -1492,7 +1555,8 @@
     "Стоимость растёт примерно в k раз, текст однообразен и склонен к повторам (против этого `no_repeat_ngram_size`)",
     "Хорош в переводе и суммаризации; в открытой генерации и чатах используют сэмплинг"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "8af2871f9824",
@@ -1515,7 +1579,8 @@
     "Цена — память: кэш растёт линейно с длиной, батчем, числом слоёв и KV-голов и может превышать размер весов",
     "Оптимизации: MQA и GQA, PagedAttention в vLLM, квантизация кэша, sliding window"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "1e62407eba2d",
@@ -1539,7 +1604,8 @@
     "Для decode — continuous batching, квантизация, спекулятивное декодирование; для prefill — chunked prefill",
     "В крупных системах этапы разносят на разные GPU (disaggregated serving)"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "88916f3d13ef",
@@ -1562,7 +1628,8 @@
     "Residual connections, финальная RMSNorm и LM-head, обычно без bias",
     "Обучение: pretraining, затем SFT и alignment (RLHF, DPO); инференс авторегрессионный с KV-cache"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "4b70967ee99a",
@@ -1584,7 +1651,8 @@
     "Base выбирают для собственного SFT с нуля, continued pretraining, продолжения текста или как основу reward-модели",
     "Base-модели обычно лучше откалиброваны, alignment может ухудшать калибровку и разнообразие"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "6d527eee1a85",
@@ -1606,7 +1674,8 @@
     "Обучение двухэтапное: выравнивание проектора на парах картинка–подпись, затем instruction tuning",
     "Специализированные LLM: SLM, кодовые, reasoning, эмбеддинговые и реранкеры, доменные модели"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "2f5442b17b82",
@@ -1629,7 +1698,8 @@
     "Варианты: Medusa, EAGLE, prompt lookup / n-gram, multi-token prediction",
     "Выигрыш падает при больших батчах, высокой температуре и непредсказуемом тексте"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "ebc0ba9e51eb",
@@ -1651,7 +1721,8 @@
     "Другие методы: низкоранговая факторизация, разделение весов, early exit, каскады моделей",
     "Сжатие KV-cache (GQA, MLA, квантизация) и оптимизация графа (ONNX Runtime, TensorRT)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "fe65c0838236",
@@ -1674,7 +1745,8 @@
     "Метрики надёжности: калибровка (ECE, Brier), AUROC предсказания ошибок, selective prediction, доля корректных отказов",
     "Уверенность используют для маршрутизации неуверенных ответов человеку или сильной модели"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "74e1351a7e0d",
@@ -1697,7 +1769,8 @@
     "Главное решение — инструменты: калькулятор, Python, SQL",
     "Также помогают CoT, явное представление таблиц, чистка контекста и self-consistency"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "b3471095db92",
@@ -1720,7 +1793,8 @@
     "Остановка по EOS, стоп-последовательности или max_tokens",
     "Prefill параллельный и compute-bound, decode по токену и memory-bound"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "7800b5215e8f",
@@ -1742,7 +1816,8 @@
     "Обычно комбинируют temperature с top-K/top-P, есть также min-p",
     "Детерминированный ответ: greedy (temperature = 0) и фиксированный seed, но GPU и батчинг могут давать недетерминизм"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "afa60d2baca0",
@@ -1764,7 +1839,8 @@
     "Lost in the Middle: информацию в середине контекста модель использует хуже, чем в начале и конце",
     "Для длинных документов: RAG, важное в начало или конец, map-reduce, сжатие контекста, внешняя память"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "c73795993dff",
@@ -1787,7 +1863,8 @@
     "Инструменты вместо памяти модели и дообучение с примерами отказа",
     "Детекция через NLI, LLM-as-a-Judge на faithfulness, оценку неопределённости"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "598b7a29d5e1",
@@ -1810,7 +1887,8 @@
     "LLM-as-a-Judge и human eval (шкала, попарное сравнение, критерии); human eval — золотой стандарт, но дорогой",
     "Метрики комбинируют: перевод — BLEU/COMET плюс люди, суммаризация — ROUGE и BERTScore, чаты — LLM-as-a-Judge и попарные сравнения"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "bca6151a9762",
@@ -1834,7 +1912,8 @@
     "Минусы: не видит синонимов и перефразирования, не оценивает грамматику и связность, нестабильна на коротких предложениях, зависит от токенизации",
     "Для диалогов и креатива почти бесполезна, в переводе её заменяют нейросетевыми метриками вроде COMET"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "5564b28fb823",
@@ -1857,7 +1936,8 @@
     "Минусы: не учитывает семантику, синонимы, связность и фактическую корректность",
     "Recall поощряет длинные ответы, поэтому смотрят на F1 или контролируют длину"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "dad2af7e15fc",
@@ -1881,7 +1961,8 @@
     "Значения скучены в узком диапазоне (нужен baseline rescaling), абсолютное значение плохо интерпретируется",
     "Слабо учитывает порядок и структуру, может не заметить отрицание или фактическую ошибку"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "1beead327546",
@@ -1905,7 +1986,8 @@
     "Измеряет предсказание токена, а не полезность или правдивость; после RLHF может вырасти при более полезной модели",
     "Для оценки конкретного ответа почти бесполезна: низкая перплексия бывает у банального текста"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "23907e512b4d",
@@ -1929,7 +2011,8 @@
     "Слабо проверяет фактологию, математику и код; оценки нестабильны и зависят от промпта",
     "Судью калибруют по человеческой разметке, фиксируют промпт и температуру, комбинируют с метриками и выборочным human eval"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "efdb9b63f051",
@@ -1951,7 +2034,8 @@
     "Ablation study: по очереди убирают или заменяют компонент и смотрят на изменение метрики",
     "Сравнения проверяют на статзначимость (бутстрэп, интервалы), затем A/B-тест и мониторинг"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "028e7f543313",
@@ -1975,7 +2059,8 @@
     "SentencePiece реализует BPE и Unigram по сырому тексту без пре-токенизации, пробел кодируется `▁`",
     "Токенизатор влияет на длину контекста, стоимость, качество на других языках и арифметику"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "4322bc0e1a8f",
@@ -1998,7 +2083,8 @@
     "RoBERTa показала, что NSP не помогает, а важнее больше данных, шагов, большой батч и динамическое маскирование",
     "MLM учит только на 15% токенов и менее эффективен по данным, чем causal LM (это решала ELECTRA)"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "7268ce8f5732",
@@ -2021,7 +2107,8 @@
     "Full fine-tuning обновляет все веса: лучшее качество, но дорого по памяти и есть риск забывания",
     "PEFT (LoRA, адаптеры, prompt/prefix-tuning) обновляет малую часть параметров и стал стандартом для LLM"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "14c15faac6fd",
@@ -2045,7 +2132,8 @@
     "Градиенты и состояния оптимизатора нужны только для адаптеров — сильная экономия памяти; адаптеры весят мегабайты",
     "После обучения $BA$ вливается в $W$ без задержек на инференсе; качество близко к full fine-tuning, но при большом сдвиге может уступать"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "b1d68d00625d",
@@ -2069,7 +2157,8 @@
     "Память под базовую модель меньше примерно в 4 раза: 65B дообучается на одной GPU 48 GB",
     "Качество почти как у 16-битной LoRA, но обучение немного медленнее из-за деквантования"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "83f75072a458",
@@ -2093,7 +2182,8 @@
     "DPO и родственные методы учатся на парах предпочтений напрямую без reward model и RL",
     "SFT отвечает за полезность и формат, alignment — за качество и безопасность; в reasoning-моделях добавляется RL на проверяемых задачах"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "118ff75e9325",
@@ -2116,7 +2206,8 @@
     "Chain-of-Thought (few-shot или «рассуждай шаг за шагом») улучшает задачи на логику и арифметику",
     "Плюсы: не нужно обучение, быстрая итерация; минусы: занимает контекст, чувствителен к формулировкам, уступает fine-tuning в специализации"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "1cedf1cbae9f",
@@ -2140,7 +2231,8 @@
     "Разница между обучением и инференсом на своих токенах называется exposure bias",
     "От pre-training отличие только в условности на промпт и маскировании"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "5efe03a0ac2e",
@@ -2164,7 +2256,8 @@
     "LoRA меняет не входы, а веса линейных слоёв через низкоранговую добавку",
     "Prompt-методы съедают контекст, добавляют вычисления и сложнее в оптимизации; LoRA без оверхеда после слияния и обычно лучше"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "5b6a8cbb0986",
@@ -2186,7 +2279,8 @@
     "Длина промпта фиксирована гиперпараметром, виртуальные токены получают позиционное кодирование как обычные",
     "По сути это поиск оптимального промпта градиентным спуском вместо ручного prompt engineering"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "fef4cd96297b",
@@ -2210,7 +2304,8 @@
     "Мягкий режим: маленький learning rate, мало эпох, ранняя остановка",
     "Мониторить не только целевую метрику, но и общие способности на отложенных бенчмарках"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "2b76044d9dba",
@@ -2234,7 +2329,8 @@
     "Баланс и разнообразие задач и формулировок, при необходимости аугментация",
     "Токенизация, проверка длин и train/val/test сплит без утечек; качество важнее количества"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "eca51cc52fb7",
@@ -2257,7 +2353,8 @@
     "Alignment: pairwise (Bradley–Terry) loss для reward-модели, PPO с KL-штрафом, DPO",
     "Дистилляция через KL учителя и ученика, эмбеддеры через контрастивные лоссы (InfoNCE)"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "64b3f7bc0304",
@@ -2279,7 +2376,8 @@
     "Полный fine-tuning — при большом объёме данных и GPU, риск катастрофического забывания",
     "Подходы комбинируются, решение подтверждают метриками на одном eval-наборе"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "fb3ba909aef1",
@@ -2302,7 +2400,8 @@
     "Формат под задачу: chat-шаблон для SFT, тройки для preference-обучения",
     "Аугментация: перефразы, back-translation, синтетическая генерация с обязательной фильтрацией; версионирование датасета"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "bdf1b367a791",
@@ -2326,7 +2425,8 @@
     "RAG даёт доступ к актуальным и приватным данным без дообучения, снижает галлюцинации, ответы проверяемы, базу легко обновлять",
     "RAG — для знаний, fine-tuning — для стиля и навыков"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "6f2775b8f26e",
@@ -2350,7 +2450,8 @@
     "Индексация: векторная БД с ANN-индексом (обычно HNSW) и метаданными для фильтрации и цитирования, параллельно BM25",
     "Качество RAG больше всего определяется подготовкой данных и ретривером, а не выбором LLM"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "25fcf6e1bc8e",
@@ -2374,7 +2475,8 @@
     "Используется не всегда: нужен, когда важна точность или контекст дорог; без него — при критичной задержке или хорошем ретривере",
     "Решение принимается по замерам recall и качества ответа с реранкером и без"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "74ab907310ba",
@@ -2398,7 +2500,8 @@
     "Pinecone — managed облако: легко масштабировать, но платно и vendor lock-in",
     "pgvector и векторный поиск в Elasticsearch/OpenSearch удобны при существующей инфраструктуре; выбор зависит от объёма, задержки, фильтрации"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "556622492048",
@@ -2422,7 +2525,8 @@
     "Продуктовые метрики: latency (p95), стоимость запроса, доля «не знаю», фидбек, human eval",
     "Инструменты: RAGAS, TruLens, DeepEval; основа — свой golden-датасет"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "3b74770d78ac",
@@ -2446,7 +2550,8 @@
     "Взвешенная сумма нормализованных скоров с весом α может быть лучше, но требует нормализации и подбора α",
     "После гибридного поиска обычно ставят реранкер"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "ad879f7c9c90",
@@ -2470,7 +2575,8 @@
     "Используются последовательно: bi-encoder — полнота (retrieval), cross-encoder — точность (reranking)",
     "Промежуточный вариант — late interaction (ColBERT) с векторами всех токенов"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "1c0523c4c94b",
@@ -2494,7 +2600,8 @@
     "Кэширование эмбеддингов запросов и ответов, включая семантический кэш",
     "Параллельные вызовы, маршрутизация простых запросов; каждую оптимизацию проверять A/B или на офлайн-датасете"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "373c57ca80af",
@@ -2518,7 +2625,8 @@
     "Fallback при низких скорах ретривера: уточнить вопрос или передать оператору",
     "Мониторинг faithfulness и разбор ошибок по стадиям; полностью не убрать — цель снизить и сделать проверяемым"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e85ae7e47db9",
@@ -2541,7 +2649,8 @@
     "Agentic RAG, Self-RAG, Corrective RAG и Adaptive RAG решают, когда и где искать, и проверяют найденное",
     "GraphRAG строит граф сущностей для глобальных и многошаговых вопросов; есть multi-hop и мультимодальный RAG"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "d29d91dd3eb3",
@@ -2564,7 +2673,8 @@
     "RAG удобен при частых обновлениях, ссылках на источники и разграничении доступа",
     "На практике подходы комбинируют"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "6b60f4887be0",
@@ -2586,7 +2696,8 @@
     "Учитывать максимальную длину входа эмбеддера и резать по структуре документа",
     "Размер выбирают экспериментально по Recall@K на eval-наборе; компромисс снимает parent-child чанкинг"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "4bbb17730567",
@@ -2609,7 +2720,8 @@
     "Обогащать чанки метаданными: источник, дата, версия, права доступа",
     "Маскировать персональные данные; пайплайн должен быть воспроизводимым"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "cbd1202ed41d",
@@ -2631,7 +2743,8 @@
     "В промпт подаются родители найденных чанков без дублей",
     "Варианты: sentence window, многоуровневые иерархии, RAPTOR"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "45888912a93e",
@@ -2653,7 +2766,8 @@
     "Late chunking прогоняет весь документ через эмбеддер и усредняет контекстные эмбеддинги токенов в границах чанка",
     "При late chunking вектор чанка учитывает контекст всего документа; похожая идея — contextual retrieval"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "3dcd08a36f9a",
@@ -2675,7 +2789,8 @@
     "Sparse-поиск полезен для кодов, артикулов, имён, редких терминов и новых доменов",
     "Sparse обычно используют в гибриде с dense; для BM25 важна лемматизация"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "dd9efd989006",
@@ -2698,7 +2813,8 @@
     "На практике лучше гибрид: оба поиска, объединение через RRF и реранкер",
     "Выбор подтверждают Recall@K на своём eval-наборе"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "a1f53ab5eedf",
@@ -2721,7 +2837,8 @@
     "Диагностика: разобрать неудачные запросы, проверить наличие ответа в базе, парсинг и чанкинг",
     "Сравнить dense, sparse и гибрид, проверить эмбеддер, префиксы, метрику и фильтры"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "ccc061a153ce",
@@ -2744,7 +2861,8 @@
     "Удалять чанки удалённых и старых документов, хранить ID и версию в метаданных",
     "При смене модели эмбеддингов нужна полная переиндексация с переключением blue-green"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "5d6f48443f49",
@@ -2767,7 +2885,8 @@
     "Оценка на golden set и мониторинг в проде",
     "Учитывать домен: в колл-центре скорость и краткость, в медицине точность, ссылки и защита персональных данных"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "3588d237b947",
@@ -2789,7 +2908,8 @@
     "Короткие запросы: переформулирование с историей, HyDE, больший вес BM25, уточняющий вопрос",
     "Мультиязычность: мультиязычный эмбеддер (BGE-M3, multilingual-e5) или перевод запроса, ответ на языке пользователя"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "fbde0c51191d",
@@ -2811,7 +2931,8 @@
     "Без разметки: reference-free метрики через LLM-as-a-Judge (faithfulness, answer relevance, context relevance)",
     "Онлайн-сигналы, ручная оценка выборки и pairwise-сравнение версий; судью калибруют по людям"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "77245085e880",
@@ -2834,7 +2955,8 @@
     "BLEU, ROUGE, BERTScore слабо коррелируют с качеством открытых ответов",
     "LLM-as-a-Judge с чёткими рубриками, проверкой согласия с людьми и запуском в CI"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "3f6d3f2551da",
@@ -2857,7 +2979,8 @@
     "Многошаговые вопросы декомпозируют, неоднозначные уточняют, от prompt injection в документах защищаются",
     "Краевые случаи включают в eval-набор"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "f48aae609c8d",
@@ -2880,7 +3003,8 @@
     "Разбить ответ на утверждения и проверить каждое через NLI или LLM-судью (citation precision и recall)",
     "Неподтверждённые утверждения помечать или удалять, при низкой обоснованности отказываться"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "a5010ec4cd33",
@@ -2903,7 +3027,8 @@
     "NDCG@K учитывает градации релевантности и позицию с логарифмическим дисконтом, нормализуется на идеальную сортировку",
     "Ретривер оценивают Recall@K при большом K, реранкер — NDCG и MRR при малом"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "ce3d52c54ff9",
@@ -2925,7 +3050,8 @@
     "Альтернатива — нормализовать скоры и взять взвешенную сумму с α, подобранным на валидации",
     "После объединения ставят cross-encoder реранкер на топ-N"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "de9d9a78824a",
@@ -2947,7 +3073,8 @@
     "Работает через инвертированный индекс, быстрый, не требует обучения, хорошо находит точные совпадения",
     "Не понимает синонимы, поэтому его объединяют с dense-поиском; для русского нужна лемматизация"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "522ffab6ad4b",
@@ -2969,7 +3096,8 @@
     "Для нормализованных векторов косинус равен скалярному произведению, а L2 монотонно с ними связано, ранжирование одинаковое",
     "Выбирать метрику, с которой обучалась модель эмбеддингов"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "743f4f7ed941",
@@ -2992,7 +3120,8 @@
     "Параметры HNSW: M, ef_construction, ef_search; минусы — память и сложное удаление",
     "Реализации: FAISS, hnswlib, Qdrant, Milvus, pgvector; качество оценивают recall@K относительно точного поиска"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "244000ecd07e",
@@ -3015,7 +3144,8 @@
     "Hard negatives из топа текущего ретривера с отсевом ложных негативов",
     "Bi-encoder учат контрастивным лоссом (InfoNCE) с большим батчем, реранкер — классификацией пары или listwise loss"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "ff40331fb5c4",
@@ -3038,7 +3168,8 @@
     "Реранкинг cross-encoder на топ-N и отсечение по порогу; генерация с требованием отвечать по контексту и ссылками",
     "Каждое изменение подтверждать на eval-наборе (ablation)"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "42e51d74f249",
@@ -3061,7 +3192,8 @@
     "Чанк найден, а ответ неверный — проблема в генераторе; «не знаю» при наличии ответа — в retrieval",
     "Хорошие метрики при недовольстве пользователей значат, что eval-набор не отражает реальные запросы"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "de8f5c764a0e",
@@ -3084,7 +3216,8 @@
     "Минусы: много абстракций, сложнее отлаживать и видеть реальный промпт, API часто ломал совместимость",
     "Отличен для PoC и MVP, в продакшне критичный путь часто пишут на тонком коде поверх SDK провайдера"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "60b439689d64",
@@ -3108,7 +3241,8 @@
     "Human-in-the-loop: остановка перед опасным действием; есть мультиагентность и стриминг",
     "Минусы: порог входа, для простых линейных задач избыточен"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "e61f9c5ef36c",
@@ -3132,7 +3266,8 @@
     "Оркестрация — цикл вызова LLM и инструментов с условиями остановки (лимит шагов, бюджет)",
     "Guardrails: проверка входов, ограничение прав, подтверждение опасных операций; минимум — LLM, инструменты и цикл"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "94121d96c7ad",
@@ -3155,7 +3290,8 @@
     "Агент видит результаты действий и корректирует план",
     "Цена автономии — меньшая предсказуемость, больше вызовов, накопление ошибок, риски безопасности"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "2ab7c6ed9c6b",
@@ -3179,7 +3315,8 @@
     "Исторически был текстовый ReAct с парсингом, нативный function calling надёжнее; стандартизацию даёт MCP",
     "Качество описаний сильно влияет на выбор; результаты обрезать, опасные действия подтверждать"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "3cb3fb34cb4b",
@@ -3203,7 +3340,8 @@
     "Минусы: много последовательных вызовов, возможны зацикливания — нужны лимит шагов и обработка ошибок",
     "Для длинных задач дополняют plan-and-execute и рефлексией"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "89d6ffb50cad",
@@ -3227,7 +3365,8 @@
     "Способы: офлайн-сценарии с эталонами, LLM-as-a-judge, симуляция пользователя, human eval, мониторинг трейсов",
     "Инструменты: LangSmith, Langfuse, Arize Phoenix, DeepEval; бенчмарки SWE-bench, τ-bench, GAIA, WebArena"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "e8a480e80802",
@@ -3250,7 +3389,8 @@
     "Начинать с простого: один вызов LLM, затем workflow (chaining, routing, параллелизация), агент — только где нужно",
     "На практике часто побеждает гибрид: каркас workflow, в котором сложные шаги выполняет агент"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "7c405361a23a",
@@ -3274,7 +3414,8 @@
     "Жёсткие ограничения могут ухудшать рассуждения, поэтому модели дают сначала подумать",
     "Валидность по схеме не гарантирует правильность содержимого — нужна семантическая валидация"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "fb5765a5ab03",
@@ -3296,7 +3437,8 @@
     "Стоимость: лимиты шагов и токенов, prompt caching, сжатие истории, параллельные вызовы, кэширование",
     "Инфраструктура: stateless-воркеры с внешним хранилищем состояния, очереди, rate limiting и fallback-провайдер"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "804e11d3b8a4",
@@ -3319,7 +3461,8 @@
     "Fallback: резервная LLM, детерминированный сценарий, передача человеку, честное сообщение пользователю",
     "Human-in-the-loop для необратимых действий"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "a47fb6974372",
@@ -3342,7 +3485,8 @@
     "Проблемные случаи воспроизводят и добавляют в регрессионный eval-набор",
     "Исправление по типу проблемы: схемы tools, промпт, декомпозиция, детерминированные шаги"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "48a960e694cc",
@@ -3365,7 +3509,8 @@
     "Готовность: метрики выше порога, тесты безопасности, лимиты, fallback, мониторинг, human-in-the-loop",
     "Постепенный запуск: shadow mode, малая доля пользователей, A/B-тест"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "9eabbfcf783c",
@@ -3388,7 +3533,8 @@
     "Мультиагентные схемы: supervisor, иерархическая, сетевая; протоколы MCP и A2A",
     "Начинать с самого простого и усложнять только при доказанной пользе"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "d1e524e65bf2",
@@ -3411,7 +3557,8 @@
     "Надёжность: валидация SQL и аргументов, self-correction, лимит шагов, fallback на оператора",
     "Безопасность по принципу наименьших привилегий и оценка (execution accuracy, task success rate)"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "2511d0cb5f18",
@@ -3434,7 +3581,8 @@
     "MCP — открытый протокол подключения инструментов и данных к LLM-приложению (агент ↔ инструменты)",
     "A2A — протокол взаимодействия агентов между собой (агент ↔ агент)"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "cfff8e3bc057",
@@ -3456,7 +3604,8 @@
     "Запись через явный tool или фоновое извлечение важного после диалога",
     "Проблемы: что запоминать, устаревание и противоречия, приватность, стоимость поиска"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "bf8ea0f3d542",
@@ -3480,7 +3629,8 @@
     "Также SGLang (RadixAttention) и Hugging Face TGI",
     "Выбор: vLLM или SGLang — продакшн API, TensorRT-LLM — максимум из NVIDIA, llama.cpp — локальный запуск"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "40a8e6a59925",
@@ -3504,7 +3654,8 @@
     "Weight-only (W4A16) экономит память и ускоряет decode; W8A8 и FP8 ускоряют и prefill, но активации сложнее квантовать (SmoothQuant)",
     "8 бит почти без потерь, 4 бита — хороший компромисс, 2–3 бита заметно бьют по качеству"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "895060a35478",
@@ -3528,7 +3679,8 @@
     "При доступе к логитам — token-level KL, в on-policy вариантах ученик учится на своих генерациях",
     "DistilBERT на 40% меньше и на 60% быстрее BERT-base при ~97% качества; комбинируют с квантизацией и прунингом"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "a7ba5e01fc07",
@@ -3552,7 +3704,8 @@
     "Это экономия памяти, а не времени: вычисления не ускоряются",
     "BatchNorm видит маленький микро-батч; в DDP на промежуточных шагах отключают синхронизацию (`no_sync`)"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "9c434f4f25a4",
@@ -3576,7 +3729,8 @@
     "Шардирование ZeRO / FSDP режет состояния, градиенты и веса между GPU; обычный data parallel память не экономит",
     "Короче последовательности, packing, FlashAttention или модель меньше; обычно комбинируют bf16 + checkpointing + accumulation + LoRA/FSDP"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "944a1246058d",
@@ -3600,7 +3754,8 @@
     "Сложности: четыре модели в памяти (политика, reference, reward, value), нестабильность PPO, reward hacking, качество разметки",
     "Упрощения: DPO, RLAIF, RL с правилами вместо RM для проверяемых задач (GRPO)"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "da111a4a4d81",
@@ -3624,7 +3779,8 @@
     "DPO офлайн и не исследует свои генерации, чувствителен к данным и подвержен переоптимизации",
     "PPO онлайн на свежих генерациях может давать лучший результат; DPO и варианты (IPO, KTO, SimPO) — стандарт open-source"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "yellow"
   },
   {
    "id": "4bc6452e4501",
@@ -3647,7 +3803,8 @@
     "Мультиязычным моделям нужен большой словарь, иначе неанглийские тексты токенизируются в разы длиннее",
     "Размер выбирают по fertility на целевых языках и качеству модели"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "c03ebdeffa20",
@@ -3670,7 +3827,8 @@
     "Новые эмбеддинги разумно инициализировать средним субтокенов и обязательно дообучить модель",
     "Часто проще не трогать токенизатор и дать знания через дообучение или RAG"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "f19017fdcd00",
@@ -3693,7 +3851,8 @@
     "SentencePiece работает с сырым текстом, пробел — обычный символ ▁",
     "Токенизатор готовой модели нельзя заменить без переобучения эмбеддингов"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "f7d59a395f0c",
@@ -3716,7 +3875,8 @@
     "Часто веса эмбеддингов и LM-head связаны (weight tying)",
     "Начальные эмбеддинги статичны, контекстный смысл появляется после attention"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "c276c7c23b7c",
@@ -3738,7 +3898,8 @@
     "Без дообучения [CLS] оригинального BERT — плохой эмбеддинг предложения, хуже mean pooling",
     "В decoder-only LLM [CLS] нет, весь текст видит только последний токен, поэтому берут его состояние или усредняют"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "8cf196aea751",
@@ -3761,7 +3922,8 @@
     "Использовать пулинг, с которым обучалась модель, и L2-нормализовать результат",
     "Длинные документы разбивают на чанки или используют модели с длинным контекстом и late chunking"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "cc8d4536339f",
@@ -3784,7 +3946,8 @@
     "Эмбеддинги считаются один раз и сравниваются быстро, поиск по миллионам делается ANN-индексом",
     "Для максимальной точности поверх bi-encoder ставят cross-encoder реранкер"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "83e830b9a1db",
@@ -3807,7 +3970,8 @@
     "Близость по теме не всегда совпадает с классами",
     "Модель выбирают по нужному разделу MTEB и проверяют на своих данных"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "3fe7b2d3bd51",
@@ -3830,7 +3994,8 @@
     "Модели: BGE-M3, multilingual-e5, jina-embeddings, GTE, Qwen3-Embedding",
     "Русскоязычные: ruBERT, USER, FRIDA, rubert-tiny2; коммерческие API OpenAI, Cohere, Voyage"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "c5ab877cde44",
@@ -3853,7 +4018,8 @@
     "Пайплайн: нормализация, претокенизация, subword, служебные токены, ID, embedding-слой",
     "Стоимость и лимиты считаются в токенах; токенизация объясняет слабость LLM в посимвольных задачах"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "b4d702f32431",
@@ -3876,7 +4042,8 @@
     "Hard negatives сильнее всего улучшают модель, но важно отсеивать ложные негативы",
     "Для домена дообучают на парах из логов или синтетических вопросах"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "fe70b33cc08b",
@@ -3898,7 +4065,8 @@
     "Эмбеддинги предложений получают пулингом или специальными контрастивно обученными моделями",
     "Применения: поиск и RAG, кластеризация, классификация, дедупликация, рекомендации"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "07135c76d3be",
@@ -3921,7 +4089,8 @@
     "Encoder лучше LLM для понимания текста (классификация, NER, ранжирование) при наличии разметки, низкой latency и дешёвом инференсе",
     "LLM лучше для генерации, zero/few-shot и сложных рассуждений"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "8dfaf0246fa9",
@@ -3944,7 +4113,8 @@
     "Выход — контекстный вектор на токен; [CLS] для классификации, токены для NER и QA",
     "Предобучение: MLM (15% токенов, схема 80/10/10) и NSP"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "91099988033a",
@@ -3967,7 +4137,8 @@
     "Ранжирование — cross-encoder на паре запрос–документ",
     "Доменная адаптация — continued pretraining с MLM на доменных текстах; риски переобучения и забывания"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "b6641119d5da",
@@ -3989,7 +4160,8 @@
     "Неправильный шаблон заметно ухудшает качество",
     "При SFT данные форматируют тем же шаблоном и считают лосс только по ответам assistant"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "8e6aea932b82",
@@ -4012,7 +4184,8 @@
     "Разбивать сложную задачу на шаги и давать модели подумать (CoT)",
     "Улучшать промпт итеративно по eval-набору и версионировать"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "6ac0d578d4c6",
@@ -4035,7 +4208,8 @@
     "Tree of Thoughts, self-critique и structured prompting",
     "Разделение инструкций и данных снижает риск prompt injection, но не гарантирует защиту"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "fadfac2b87b7",
@@ -4058,7 +4232,8 @@
     "Использовать для математики, сложного кода, планирования и агентов; не нужно для простых задач",
     "Не нужно просить думать пошагово, лучше чётко поставить цель; рассуждения оплачиваются как выходные токены"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "008764baf194",
@@ -4081,7 +4256,8 @@
     "Принцип наименьших привилегий и подтверждение опасных действий человеком",
     "Не хранить секреты в промпте, red teaming и мониторинг; полной гарантии нет"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "cfc2a340dd95",
@@ -4104,7 +4280,8 @@
     "Опасные запросы — вежливый отказ, перевод в безопасное русло или передача человеку",
     "Слишком строгие фильтры дают ложные отказы, качество guardrails измеряют"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "8764d9eeb248",
@@ -4127,7 +4304,8 @@
     "MCP: только доверенные серверы, описания tools как недоверенные данные (tool poisoning), OAuth",
     "Human-in-the-loop для необратимых действий, секреты не видны модели, аудит-логи"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "03e457d2239d",
@@ -4150,7 +4328,8 @@
     "Коды ответа: 2xx успех, 4xx ошибка клиента (401, 404, 422, 429), 5xx ошибка сервера",
     "Альтернативы REST: gRPC, GraphQL, WebSocket и SSE для стриминга"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "1640de839a86",
@@ -4173,7 +4352,8 @@
     "Синхронное взаимодействие через REST/gRPC, асинхронное через брокер сообщений (Kafka, RabbitMQ)",
     "Балансировка нагрузки распределяет запросы по репликам"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "11c15f908c75",
@@ -4196,7 +4376,8 @@
     "Circuit breaker при серии ошибок",
     "Идемпотентность, кэширование, масштабирование воркеров и мониторинг ошибок, latency и токенов"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "ed4f14f28a68",
@@ -4219,7 +4400,8 @@
     "CPU-bound задачи выносят в процессы, отдельный сервис или очередь",
     "Middleware оборачивает каждый запрос и ответ: логирование, CORS, замер времени, аутентификация"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "6a210f32d799",
@@ -4242,7 +4424,8 @@
     "Для энкодеров — динамический батчинг в Triton, TorchServe, Ray Serve и сортировка по длине",
     "Мониторинг загрузки GPU, длины очереди и latency, масштабирование реплик по очереди"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "4ae436e0dafd",
@@ -4265,7 +4448,8 @@
     "Порядок полей: сначала равенство с высокой селективностью, затем диапазон или сортировка; покрывающий индекс даёт index-only scan",
     "Проверять планы через EXPLAIN ANALYZE и создавать индексы в проде CONCURRENTLY"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "592b4a719c77",
@@ -4288,7 +4472,8 @@
     "В LLM-сервисах кэшируют эмбеддинги, результаты поиска, ответы, семантический кэш и prompt caching",
     "Стратегии cache-aside, write-through, TTL и инвалидация; проблемы — устаревание и cache stampede"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "278cc2b3e00b",
@@ -4311,7 +4496,8 @@
     "Векторные БД (Qdrant, Milvus, pgvector) для поиска эмбеддингов",
     "На практике используют несколько баз под разные задачи (polyglot persistence)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "af72b97c3e9e",
@@ -4333,7 +4519,8 @@
     "ClickHouse — для аналитики реального времени по событиям и логам, слабее на сложных JOIN и обновлениях",
     "Greenplum — для корпоративного DWH со сложными SQL и JOIN многих таблиц"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "b3b813a63838",
@@ -4356,7 +4543,8 @@
     "Форматы: CSV/JSONL текстовые, Parquet колоночный со схемой, Avro для потоков, Arrow в памяти, Delta Lake и Iceberg",
     "Data lineage — отслеживание происхождения данных"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "a85c02a22153",
@@ -4379,7 +4567,8 @@
     "Облако быстрее и гибче, но дороже при постоянной высокой нагрузке и с вопросами к хранению данных",
     "Инфраструктура: Docker с сервером инференса, Kubernetes, CI/CD и мониторинг"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "5a8b158399cd",
@@ -4402,7 +4591,8 @@
     "A/B-тест для статистического сравнения бизнес-метрик и feature flags для сегментов",
     "Нужны заранее заданные метрики и пороги отката, версионирование моделей и промптов"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "ca9d8c776066",
@@ -4425,7 +4615,8 @@
     "GGUF для квантизованных LLM в llama.cpp и Ollama; Core ML, TFLite, OpenVINO для устройств",
     "Нужны реестр моделей, воспроизводимость и сравнение выходов после экспорта"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "4a7c3736fd30",
@@ -4448,7 +4639,8 @@
     "Airflow — оркестратор пайплайнов в виде DAG задач с расписанием",
     "LLMOps добавляет версионирование промптов, eval-наборы и трейсинг"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "308544ad9876",
@@ -4471,7 +4663,8 @@
     "Полное время ответа ≈ TTFT + число токенов × TPOT; goodput — доля запросов в SLO",
     "Задавать SLO, проводить нагрузочное тестирование и мониторинг"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "f08b0ed41483",
@@ -4494,7 +4687,8 @@
     "Анонимизация, минимизация данных, локальные модели для чувствительных данных",
     "Качество детектора измеряют, особенно recall"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "f35cc10f9583",
@@ -4517,7 +4711,8 @@
     "Multi-tenancy: отдельные коллекции на арендатора или общий индекс с обязательным фильтром tenant_id, тесты на утечки",
     "Права инструментов агента наследуются от пользователя, а не от сервисного аккаунта"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "1fadc78b9510",
@@ -4540,7 +4735,8 @@
     "Маскировать персональные данные перед отправкой и проверять условия провайдера (хранение, обучение, zero data retention)",
     "Отраслевые требования для банков, медицины и госсектора; в ЕС — GDPR и AI Act"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "32617d444ae1",
@@ -4563,7 +4759,8 @@
     "XML: lxml или etree с XPath, для больших файлов потоковый iterparse",
     "Общее: нормализация, дедупликация, ссылка на источник, логирование ошибок"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "5cc4b9a69a0e",
@@ -4586,7 +4783,8 @@
     "Чанкинг по структуре, эмбеддинги батчами и индексация в векторную БД и поисковый движок",
     "Пайплайн должен быть идемпотентным, инкрементальным, оркестрированным, с версионированием индекса и мониторингом"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "56df49688dab",
@@ -4609,7 +4807,8 @@
     "Предобработка: deskew, бинаризация, удаление шума, около 300 DPI",
     "Контроль качества: уверенность распознавания, CER и WER, layout analysis"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "5d87449cc3f4",
@@ -4632,7 +4831,8 @@
     "Можно индексировать саммари таблицы, а в контекст подавать саму таблицу",
     "Большие числовые таблицы лучше загрузить в БД и отвечать через Text-to-SQL или Pandas-агента"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "56d3ddbe201b",
@@ -4654,7 +4854,8 @@
     "Трассировка каждого запроса со спанами retrieval, LLM и tools (Langfuse, LangSmith, Phoenix, OpenTelemetry)",
     "Маскировать PII в логах, хранить версии промптов и моделей, пополнять eval-набор проблемными трейсами"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "f45d5bf06af3",
@@ -4677,7 +4878,8 @@
     "Entity resolution: нормализация, нечёткое сравнение, эмбеддинги по справочнику, LLM для неоднозначных случаев, уникальные идентификаторы",
     "Оценка precision, recall и F1 по полям"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "45cc27f25a4c",
@@ -4699,7 +4901,8 @@
     "Длинные документы: map-reduce, refine, иерархическая суммаризация или длинноконтекстная LLM",
     "Оценка: ROUGE ограниченно, главное — faithfulness, покрытие ключевых фактов и человеческая оценка"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "f00eb1f476b9",
@@ -4721,7 +4924,8 @@
     "Минусы LLM: дороже и медленнее, могут пропускать или добавлять, хуже на редких языках",
     "Метрики: BLEU, chrF, COMET (лучше коррелирует с людьми), человеческая оценка"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "eb1c973fd5ad",
@@ -4744,7 +4948,8 @@
     "Фильтрация редких и частых слов (min_df, max_df) и n-граммы",
     "Шаги выбирают по задаче и проверяют на валидации; предобработка одинакова на обучении и в проде"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "de316016c51b",
@@ -4766,7 +4971,8 @@
     "Для русского с богатой морфологией лемматизация обычно заметно лучше",
     "Применяются для TF-IDF, BM25 и тематического моделирования, для трансформеров не нужны"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "1805aede28d1",
@@ -4789,7 +4995,8 @@
     "Нужно приводить вход к ожидаемому формату: chat-шаблон, служебные токены, префиксы эмбеддеров",
     "Предобработка на инференсе должна совпадать с той, что была при обучении"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "71495b0fc76a",
@@ -4812,7 +5019,8 @@
     "Кластеризация: silhouette, Davies–Bouldin без разметки; ARI и NMI с разметкой",
     "OCR и речь — CER и WER; суммаризация и перевод — ROUGE, BLEU, COMET, faithfulness"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "53b745c89447",
@@ -4835,7 +5043,8 @@
     "Учитывать multi-class или multi-label, дисбаланс, класс «другое» и порог уверенности",
     "Новые классы: дообучение на старых и новых данных, либо kNN по эмбеддингам или LLM без переобучения"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "3cf060cac764",
@@ -4858,7 +5067,8 @@
     "LLM со structured output и GLiNER для zero-shot NER",
     "Метрики entity-level F1; сложности — вложенные сущности, неоднозначность, entity linking"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "green"
   },
   {
    "id": "b74746d0b60c",
@@ -4881,7 +5091,8 @@
     "Обучение — подбор весов по критерию наименьших квадратов",
     "Ценность — простота, скорость и интерпретируемость, часто используется как сильный бейзлайн"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "7c0cd8a94226",
@@ -4904,7 +5115,8 @@
     "Обратную матрицу явно не считают: это дорого и численно неустойчиво",
     "На практике решают через QR или SVD (`sklearn`), а на больших данных — градиентным спуском"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "d71f25fcb14e",
@@ -4928,7 +5140,8 @@
     "Отсутствие автокорреляции ошибок, особенно во временных рядах",
     "Нормальность ошибок не входит в условия — нужна для точных тестов на малых выборках"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "cff0fb9a9a9f",
@@ -4952,7 +5165,8 @@
     "При числе признаков сравнимом с объектами модель переобучается — нужны L1/L2 и отбор признаков",
     "Хороший выбор, когда важны интерпретируемость и скорость или зависимость близка к линейной"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "4b1f78b8a630",
@@ -4976,7 +5190,8 @@
     "Для интервала прогноза нужна $\\sigma^2$: неопределённость складывается из неточности коэффициентов и шума",
     "У классической МНК гиперпараметров практически нет, они появляются у вариантов (learning rate, $\\alpha$ у Ridge/Lasso)"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "8386ed6697b5",
@@ -4999,7 +5214,8 @@
     "Сам по себе большой вес не проблема: он зависит от масштаба признака, сравнивать надо после стандартизации",
     "Стандартное лечение — L2-регуляризация, штрафующая большие веса"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "151cc5981db3",
@@ -5023,7 +5239,8 @@
     "В регрессии возникает из-за коррелирующих признаков и разных масштабов: веса скачут, прогнозы могут быть нормальными",
     "Лечится стандартизацией, удалением коррелирующих признаков, Ridge и решением через SVD"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "e07bf630ba62",
@@ -5047,7 +5264,8 @@
     "Маленький L2-штраф делает $X^TX + \\alpha I$ гарантированно обратимой",
     "При числе признаков больше объектов нужны псевдообратная, Ridge или SGD"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "f8817a5288cb",
@@ -5071,7 +5289,8 @@
     "Численная неустойчивость: число обусловленности $X^TX$ равно квадрату числа обусловленности $X$",
     "`sklearn` решает через SVD или QR прямо по $X$, а на очень больших данных переходят на SGD"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "1ebaa39c021f",
@@ -5095,7 +5314,8 @@
     "Слишком большой $\\eta$ ведёт к колебаниям или расходимости, слишком маленький — к медленной сходимости",
     "Признаки нужно масштабировать, иначе поверхность — вытянутый «овраг» и градиент идёт зигзагом"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "428ae264c1e0",
@@ -5119,7 +5339,8 @@
     "Надстройки: AdamW, RAdam, Lookahead, расписания learning rate",
     "На практике начинают с Adam/AdamW; SGD с momentum часто лучше обобщает и экономит память"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "83947adea502",
@@ -5142,7 +5363,8 @@
     "Mini-batch — стандарт для нейросетей; `torch.optim.SGD` на практике работает с mini-batch",
     "Маленький батч — шумный градиент, большой — больше памяти и без подстройки learning rate хуже обобщает; обычно 32–256"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "cf4eb8ae7f6d",
@@ -5166,7 +5388,8 @@
     "Большой $\\gamma$ с большим $\\eta$ может перелететь минимум — помогают затухание learning rate и clipping",
     "Nesterov считает градиент после пробного шага; идея momentum живёт в Adam как первый момент"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "9b175307676c",
@@ -5190,7 +5413,8 @@
     "Коррекция смещения делит $m$ и $v$ на $1 - \\beta^t$, так как они стартуют с нуля",
     "Дефолты Adam $\\eta=10^{-3}$, $\\beta_1=0.9$, $\\beta_2=0.999$; минусы — память и иногда хуже обобщение, чем SGD"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "4a841890c966",
@@ -5213,7 +5437,8 @@
     "Adam хранит два состояния на параметр, SGD с momentum — одно",
     "На практике при застрявшей валидации пробуют SGD с momentum или AdamW со scheduler и сравнивают"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "c26553cf7e6d",
@@ -5237,7 +5462,8 @@
     "Подбор по кривой лосса: скачет — уменьшить, падает медленно — увеличить; LR range test или логарифмическая сетка",
     "Постоянный learning rate почти никогда не оптимален — сразу использовать scheduler"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "b7d624e99f35",
@@ -5261,7 +5487,8 @@
     "Специализированные: LAMB и LARS для огромных батчей, Lion (знак обновления, меньше памяти), Sophia",
     "На практике старт с AdamW (lr ~$3 \\cdot 10^{-4}$, weight decay 0.01–0.1, scheduler), при плохом тесте — SGD с momentum"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "215c788515a3",
@@ -5285,7 +5512,8 @@
     "Weight decay у AdamW больше, обычно 0.01–0.1",
     "В PyTorch `Adam(weight_decay=...)` — старый L2-вариант, для AdamW нужен `torch.optim.AdamW`"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "92eff3fb89dd",
@@ -5309,7 +5537,8 @@
     "Cosine часто лучше step decay, так как нет резких скачков",
     "Для fine-tuning — маленький пиковый learning rate с коротким warmup"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "6e65f06f0649",
@@ -5333,7 +5562,8 @@
     "Оптимизация: AdamW, warmup, cosine decay, gradient clipping, умеренный батч для полезного шума",
     "Обобщение: аугментации, dropout, label smoothing, early stopping, SWA, ансамбли"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "ac2a2775bd88",
@@ -5357,7 +5587,8 @@
     "Длина обычно 1–10% шагов; слишком длинный warmup тратит бюджет",
     "Если лосс всё равно расходится — уменьшить целевой learning rate, удлинить warmup, проверить инициализацию"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e33876d258fd",
@@ -5380,7 +5611,8 @@
     "Единичный шар: у L2 круг, у L1 ромб с вершинами на осях, у L∞ квадрат",
     "В ML норма весов — мера сложности модели, форма шара объясняет, почему L1 зануляет веса, а L2 только уменьшает"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "a14fda2ca0d9",
@@ -5404,7 +5636,8 @@
     "L1 зануляет неинформативные веса — отбор признаков",
     "Признаки масштабируют, $\\lambda$ подбирают кросс-валидацией; по умолчанию L2, L1 — для отбора, Elastic Net — для групп коррелирующих"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e05b07eb1564",
@@ -5427,7 +5660,8 @@
     "Производная L1 по модулю постоянна и не зависит от веса, поэтому маленькие веса доводятся до нуля",
     "L2 квадратично штрафует большие веса, L1 штрафует все одинаково и поощряет разреженность; L∞ почти не используется"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "212d59124587",
@@ -5450,7 +5684,8 @@
     "При росте $\\lambda$ L1 последовательно обнуляет признаки (путь Lasso), L2 плавно сжимает все веса",
     "Для коррелированных признаков L1 выбирает один почти произвольно и нестабильна, L2 делит вес поровну"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "9bb5d1d173cb",
@@ -5474,7 +5709,8 @@
     "Выбор: L1 — для отбора признаков, L2 — при мультиколлинеарности и малой выборке, Elastic Net — для групп коррелированных",
     "Признаки масштабируют, силу и долю L1 подбирают кросс-валидацией"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "b64d0dba0cc4",
@@ -5498,7 +5734,8 @@
     "Оптимальный $\\lambda$ подбирают кросс-валидацией по логарифмической сетке (`RidgeCV`, `LassoCV`)",
     "Признаки обязательно стандартизируют, иначе штраф несправедлив к признакам в малых единицах"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "5addfafce697",
@@ -5521,7 +5758,8 @@
     "Intercept обычно не штрафуют: он не усложняет зависимость, а только центрирует прогноз",
     "Штраф на intercept тянул бы базовый уровень к нулю и добавлял бы систематическую ошибку"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "08bf7d6170e0",
@@ -5545,7 +5783,8 @@
     "Bagging усредняет независимые модели на бутстрэп-выборках и в основном снижает variance (лучше при некоррелированных ошибках)",
     "Boosting строит модели последовательно, исправляя ошибки, и в основном снижает bias, но может переобучиться"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "b8170627714a",
@@ -5568,7 +5807,8 @@
     "После центрирования оптимальный intercept равен среднему таргета, штрафовать его бессмысленно",
     "Ridge, Lasso, Elastic Net в `sklearn` штрафуют только коэффициенты; в нейросетях bias и нормализацию исключают из weight decay"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "5e228b0d1a4f",
@@ -5592,7 +5832,8 @@
     "Больше данных, аугментации, чистка шума; early stopping; отбор признаков, PCA",
     "Ансамбли: бэггинг снижает variance, у бустинга — shrinkage, неглубокие деревья, early stopping; тест держат отдельно"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "203697ba742e",
@@ -5616,7 +5857,8 @@
     "Регуляризация штрафует норму весов, делая функцию гладкой и устойчивой к шуму",
     "Величина веса зависит от масштаба признака, поэтому симптом имеет смысл при стандартизированных признаках"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "d53062d22019",
@@ -5639,7 +5881,8 @@
     "Логит — логарифм шансов $\\ln\\frac{p}{1-p}$, веса интерпретируются через отношение шансов",
     "Обучается минимизацией LogLoss; для нескольких классов — softmax (мультиномиальная регрессия)"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "6eeb7dd7d467",
@@ -5662,7 +5905,8 @@
     "В паре с LogLoss задача выпуклая с простым градиентом $(p - y)x$",
     "Рост признака на единицу умножает шансы на $e^{w_j}$"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "1e90bb73094b",
@@ -5685,7 +5929,8 @@
     "LogLoss — отрицательное лог-правдоподобие Бернулли, поэтому поощряет откалиброванные вероятности",
     "В коде считают от логитов (`BCEWithLogitsLoss`) или обрезают $p$, чтобы избежать $\\log 0$"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "29d37ae5cbd4",
@@ -5709,7 +5954,8 @@
     "При линейно разделимых классах без регуляризации веса уходят в бесконечность",
     "`C` в `sklearn` — обратная сила регуляризации, подбирается кросс-валидацией"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "e5e88d2fcd2d",
@@ -5732,7 +5978,8 @@
     "Произведение маленьких вероятностей уходит в машинный ноль, сумма логарифмов численно устойчива",
     "Производные суммы считать проще; сильный штраф за уверенную ошибку — следствие правдоподобия"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "2f0eeb6eae43",
@@ -5754,7 +6001,8 @@
     "MSE ограничена, а кросс-энтропия уходит в бесконечность и сильно штрафует самоуверенные ошибки, способствуя калибровке",
     "Для логистической регрессии кросс-энтропия выпукла по весам, а MSE поверх сигмоиды — нет"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "7d2016f5da1e",
@@ -5778,7 +6026,8 @@
     "Категориальные признаки кодируют one-hot, вес категории читается относительно базовой",
     "При мультиколлинеарности веса нестабильны; вес — связь при прочих равных, а не причинность"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "c160f7873e02",
@@ -5802,7 +6051,8 @@
     "Не подходит для сырых сложных данных (изображения, аудио, последовательности) — там нейросети",
     "Требует заполнения пропусков, кодирования категорий и масштабирования признаков"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "e0590191d4e1",
@@ -5826,7 +6076,8 @@
     "Focal loss — для сильного дисбаланса, взвешенная кросс-энтропия, label smoothing против самоуверенности",
     "В PyTorch `CrossEntropyLoss` и `BCEWithLogitsLoss` ожидают сырые логиты"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "e12cfd8bd9c5",
@@ -5850,7 +6101,8 @@
     "Ресемплинг: undersampling, oversampling, SMOTE",
     "Оценивать метриками, устойчивыми к дисбалансу (PR-AUC, F1, recall при заданной precision), а не accuracy"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "c014dd06eca0",
@@ -5874,7 +6126,8 @@
     "Ступенчатая аппроксимация, смещение к признакам с большим числом значений, нет экстраполяции",
     "На практике деревья используют в ансамблях: случайный лес и градиентный бустинг"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "ed5d764f1e29",
@@ -5898,7 +6151,8 @@
     "Джини и энтропия почти всегда дают похожие деревья",
     "Для регрессии мера — дисперсия таргета (MSE) в узле, можно MAE"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "d506fecd6892",
@@ -5921,7 +6175,8 @@
     "Чем глубже дерево, тем мельче мозаика и сильнее подстройка под шум",
     "В регрессии прогноз — ступенчатая функция, плоская за пределами данных; ансамбли сглаживают ступеньки"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "8b3ab08ce2ce",
@@ -5944,7 +6199,8 @@
     "В регрессии лист хранит среднее таргета (при MAE — медиану)",
     "Объект за пределами обучающего диапазона попадает в крайний лист — дерево не экстраполирует"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "73646fad6e8e",
@@ -5968,7 +6224,8 @@
     "Признаки с большим числом уникальных значений чаще случайно дают хороший сплит — impurity-важность завышена",
     "XGBoost и LightGBM обрабатывают пропуски нативно, выбирая выгодную ветку для NaN"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "984595dd1bae",
@@ -5992,7 +6249,8 @@
     "Оптимальную глубину подбирают по валидации или делают pruning",
     "Высокую variance глубоких деревьев лечит бэггинг — случайный лес"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "b57d534a6c17",
@@ -6016,7 +6274,8 @@
     "Ограничение наследуют случайный лес и бустинг, что критично для временных рядов с трендом",
     "Решения: убрать тренд (разности, отношения), линейные модели или гибриды (бустинг на остатках, линейные деревья)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "088fdd208995",
@@ -6040,7 +6299,8 @@
     "Хорошо работает для нестабильных моделей с низким bias и высокой variance — глубоких деревьев",
     "Бонус — out-of-bag оценка качества без отдельной валидации"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "4819c5fad457",
@@ -6063,7 +6323,8 @@
     "Эффект заметнее при высокой размерности и малой выборке, мультиколлинеарности, нестабильной L1",
     "Lasso на бутстрэп-выборках используют для stability selection; для стабилизации обычно проще L2"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "9c2e0adda428",
@@ -6087,7 +6348,8 @@
     "Плюсы: сильный бейзлайн без настройки, параллельное обучение, не нужно масштабирование, не переобучается от числа деревьев",
     "Минусы: тяжёлая модель с заметным latency, не экстраполирует, обычно уступает настроенному бустингу"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "0ca6dc06a2cc",
@@ -6110,7 +6372,8 @@
     "Подмножество признаков заставляет использовать разные комбинации, слабые полезные признаки получают шанс",
     "`max_features` — tradeoff: меньше признаков — разнообразнее деревья, но каждое слабее; подбирают по OOB или CV"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "2e5bfa318a98",
@@ -6133,7 +6396,8 @@
     "Поэтому деревья в лесу делают глубокими",
     "Если лес недообучается, проблема в bias — добавление деревьев не поможет, нужны более глубокие деревья или бустинг"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "bffa748106e7",
@@ -6157,7 +6421,8 @@
     "При слишком малом числе деревьев растёт variance, нестабильны прогнозы, OOB и важности",
     "Строят кривую OOB-ошибки и берут минимальное число деревьев после плато"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "fde4bcd165a0",
@@ -6181,7 +6446,8 @@
     "Глубокие деревья в бустинге подгоняли бы шум, а variance накапливалась бы, так как деревья складываются",
     "Глубина $d$ моделирует взаимодействия до $d$ признаков; в LightGBM контроль через `num_leaves`"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "6a4a705eda1b",
@@ -6205,7 +6471,8 @@
     "Лес остаётся хорош как бейзлайн без настройки, на шумных или малых данных и при параллельном обучении",
     "Градиентный бустинг — градиентный спуск в пространстве функций: дерево аппроксимирует антиградиент лосса"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "3bb7e2644646",
@@ -6229,7 +6496,8 @@
     "Бустинг чувствителен к гиперпараметрам и переобучается с ростом числа деревьев — нужен early stopping",
     "Бустинг поддерживает произвольный лосс и обычно точнее, лес устойчивее к шуму и проще; лес параллелится по деревьям"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "281764484328",
@@ -6253,7 +6521,8 @@
     "CatBoost: ordered target statistics для категорий и ordered boosting против утечки и смещения",
     "CatBoost использует симметричные (oblivious) деревья — регуляризация и быстрый инференс; хорош из коробки"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "a7b3d757fc43",
@@ -6277,7 +6546,8 @@
     "Порядок: большой learning rate и early stopping, затем сложность деревьев, сэмплирование, регуляризация, в конце уменьшить learning rate",
     "Early stopping — главный инструмент: подбирает число деревьев и защищает от переобучения"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "5ed5b37e4725",
@@ -6301,7 +6571,8 @@
     "Бэггинг — однотипные модели параллельно с усреднением (снижает variance), бустинг — последовательно (снижает bias)",
     "Стекинг объединяет сильные стороны разных семейств, эффективен при слабо коррелирующих ошибках, но усложняет пайплайн"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "e748eda39a3f",
@@ -6323,7 +6594,8 @@
     "Это декоррелирует деревья, дисперсия ансамбля $\\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2$ падает сильнее",
     "OOB-оценка на объектах, не попавших в bootstrap; Extra Trees ещё и случайно выбирают пороги"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "370d81aae8f2",
@@ -6346,7 +6618,8 @@
     "Она дешевле по latency и памяти и даёт монотонные гладкие предсказания",
     "Нелинейности для неё приходится закладывать вручную через признаки"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "27fb391258a6",
@@ -6369,7 +6642,8 @@
     "Много гиперпараметров, на малых данных легко переобучается",
     "Хуже на сырых неструктурированных данных"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "d65b2f9c9b76",
@@ -6391,7 +6665,8 @@
     "XGBoost и LightGBM используют гессиан $p(1-p)$, значение листа $-\\sum g/(\\sum h + \\lambda)$",
     "В мультиклассе на итерацию строится K деревьев, вероятности через softmax"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "086dad1e49a1",
@@ -6413,7 +6688,8 @@
     "Бустинг использует неглубокие деревья и снижает смещение, нужен early stopping",
     "В проде чаще бустинг: выше качество на табличных данных, компактнее модель, зрелые библиотеки (CatBoost, LightGBM, XGBoost)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "0dd1394a3f60",
@@ -6436,7 +6712,8 @@
     "Это градиентный спуск в пространстве функций, бустинг в основном снижает смещение",
     "Переобучение контролируют learning rate, early stopping, глубиной, subsampling и регуляризацией листьев"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "9270f77b6828",
@@ -6459,7 +6736,8 @@
     "Часто оптимизация косвенная: бизнес хочет MAPE или WAPE, а модель учат на MSE, MAE или Huber",
     "Выбор начинают с бизнес-метрики, подбирают «дружественный» ей лосс и отбирают модели по целевой метрике"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "b4c2372a7934",
@@ -6482,7 +6760,8 @@
     "R² $= 1 - SS_{res}/SS_{tot}$ — насколько модель лучше среднего, может быть отрицательным; adjusted R² штрафует число признаков",
     "Выбор зависит от цели: типичная ошибка, риск крупных промахов, относительная точность, сравнение с бейзлайном"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "7811afc4defa",
@@ -6505,7 +6784,8 @@
     "Не подходит, когда важна относительная ошибка (WAPE, MAPE), крупные ошибки дороги (RMSE) или нужен квантиль",
     "Как лосс градиент ±1 и нулевая вторая производная — хуже сходимость, поэтому часто берут Huber"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "9de9dc6116dc",
@@ -6528,7 +6808,8 @@
     "Для отчёта берут RMSE, так как MSE в квадратных единицах неинтерпретируема",
     "Всегда RMSE ≥ MAE; большой разрыв говорит о тяжёлых хвостах ошибок и выбросах"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "950d75a0b34a",
@@ -6551,7 +6832,8 @@
     "RMSE по батчу — нелинейная функция батча, поэтому стохастические градиенты смещены",
     "На практике учат на MSE, а RMSE используют как метрику для отчёта"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "70e10e34ff98",
@@ -6575,7 +6857,8 @@
     "Как метрики: MAE — типичная ошибка, MSE/RMSE — риск крупных промахов, сильно растёт от аномалий",
     "Компромисс — Huber loss: квадратичная для малых ошибок и линейная для больших"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "5be741d3c792",
@@ -6598,7 +6881,8 @@
     "Неудобна как лосс: веса $1/y$ делают оптимизацию нестабильной",
     "При возможных нулях берут WAPE или осторожно SMAPE"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "3484a904c147",
@@ -6622,7 +6906,8 @@
     "MAE — при однородном масштабе, выбросах или нулях; MAPE — для сравнения объектов разного масштаба с положительными значениями",
     "На практике часто смотрят обе: MAE для контроля, MAPE или WAPE для отчёта"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "5c287c268452",
@@ -6646,7 +6931,8 @@
     "SMAPE ограничена диапазоном 0–200%, но по направлению ошибки несимметрична и сильнее штрафует занижение",
     "WAPE чаще в индустрии, SMAPE — в соревнованиях и статьях по временным рядам"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "6275135d57a4",
@@ -6670,7 +6956,8 @@
     "Smooth L1 в PyTorch — Huber с $\\delta = 1$, популярен в регрессии рамок",
     "Минусы: гиперпараметр зависит от масштаба таргета, значение трудно интерпретировать; оценивают по MAE или RMSE"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "46f7aa50d732",
@@ -6694,7 +6981,8 @@
     "MSE и RMSE — только если крупные ошибки критичны или после обработки выбросов",
     "Нужно разобраться, ошибки ли это данных (почистить) или реальные редкие события"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "977529a9015d",
@@ -6718,7 +7006,8 @@
     "MAPE неустойчива — взрывается на нулевых и малых фактах",
     "Для полной картины смотрят распределение ошибок: гистограмму, квантили, максимум"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "907ee0cae42c",
@@ -6741,7 +7030,8 @@
     "MedAE — предельно устойчивая «типичная» ошибка, но бизнесу часто нужна средняя",
     "Лучше переводить метрику в деньги и последствия и дополнять распределением ошибок и разбивкой по сегментам"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "26b961728567",
@@ -6765,7 +7055,8 @@
     "На трейне растёт с каждым признаком, поэтому используют adjusted $R^2$ или тест",
     "Высокий $R^2$ не означает приемлемых абсолютных ошибок — дополнять MAE или RMSE"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "a3e5196a1063",
@@ -6788,7 +7079,8 @@
     "Матрица зависит от порога: его сдвиг перекладывает ошибки между FP и FN",
     "В многоклассовом случае матрица $N \\times N$: диагональ — верные ответы, вне диагонали — какие классы путаются"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "0c2beec465fe",
@@ -6812,7 +7104,8 @@
     "FPR $= 1 - TNR$ — частота ложных тревог (ось X ROC), FNR $= 1 - TPR$ — частота пропусков",
     "Recall, Specificity, FPR, FNR не зависят от соотношения классов, Precision и NPV — сильно зависят"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "eae7b31bab1a",
@@ -6836,7 +7129,8 @@
     "MCC — одна из самых честных метрик при дисбалансе: высокая Accuracy при MCC около нуля значит угадывание большинства",
     "Минус MCC — трудно объяснить бизнесу; F1 удобна, когда важен положительный класс"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "5e84a90f33b8",
@@ -6860,7 +7154,8 @@
     "Базовый уровень PR-AUC — доля положительных, а не 0.5",
     "ROC-AUC — при умеренном дисбалансе и равной важности классов, PR-AUC — при сильном дисбалансе; порог выбирают по бизнес-ограничениям"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "5fef71be97e7",
@@ -6884,7 +7179,8 @@
     "Macro — простое среднее по классам, жёстко показывает провалы на редких классах",
     "Weighted — среднее, взвешенное по размеру классов; weighted для отчётности, macro — для анализа редких классов"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "802372986095",
@@ -6907,7 +7203,8 @@
     "Многоклассовые модели строят через OvR, OvO или напрямую (softmax)",
     "Выбор метрики начинается с бизнес-цены ошибок и баланса классов"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "c4a1d7419c05",
@@ -6930,7 +7227,8 @@
     "Подбор порога на валидации часто самый простой и эффективный шаг",
     "Сэмплинг только на train, после него вероятности нужно перекалибровать"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "938d663ef679",
@@ -6953,7 +7251,8 @@
     "Для малых классов — доверительные интервалы",
     "Действия: доразметка, объединение неразличимых классов, чистка разметки, пороги по классам"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e01147ef8d94",
@@ -6975,7 +7274,8 @@
     "AUC < 0.5 — модель ранжирует наоборот, инверсия скоров даёт 1 − AUC, обычно это ошибка в метках или знаке",
     "Близкие AUC сравнивают по доверительным интервалам (bootstrap, DeLong)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "8d167927d507",
@@ -6998,7 +7298,8 @@
     "Дублирование всех объектов или одного класса AUC не меняет, он инвариантен к балансу классов",
     "Высокий AUC не гарантирует хороший топ, для этого смотрят Precision@K или PR-AUC"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e7ddea883534",
@@ -7021,7 +7322,8 @@
     "Более мощная модель, подбор гиперпараметров, ансамбли и анализ ошибок по сегментам",
     "Калибровка AUC не меняет"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e99d2a2e6f3a",
@@ -7044,7 +7346,8 @@
     "Для честных вероятностей — LogLoss и Brier; для регрессии — MAE, RMSE, MAPE/WAPE",
     "Связь offline-метрики с бизнесом проверяют A/B-тестом"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "0a36bcc57d3e",
@@ -7068,7 +7371,8 @@
     "Кодирование по типу и кардинальности: ordinal для порядковых, one-hot для номинальных, target encoding, хэширование или эмбеддинги для высокой кардинальности",
     "Нужно учитывать редкие и новые категории; CatBoost и LightGBM работают с категориями нативно"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "b7c41d4f43b7",
@@ -7092,7 +7396,8 @@
     "Риск target encoding — утечка и переобучение; лечится сглаживанием к глобальному среднему и out-of-fold кодированием",
     "Другие варианты: frequency encoding, hashing trick, эмбеддинги; CatBoost использует ordered target statistics"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "c459f7409186",
@@ -7116,7 +7421,8 @@
     "Target Encoding рискует утечкой и переобучением, обязательны сглаживание и out-of-fold",
     "Правило: номинальные малой кардинальности — One-Hot, порядковые — ordinal с ручным порядком, высокая кардинальность — target/frequency/hashing или нативные категории"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "af082bddc757",
@@ -7140,7 +7446,8 @@
     "На уровне данных: target/frequency/hashing encoding, эмбеддинги, отбор признаков, PCA, больше данных",
     "На уровне модели: L1 и L2 регуляризация, устойчивые модели и честная кросс-валидация"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "35dbb2bd8085",
@@ -7164,7 +7471,8 @@
     "UMAP — на основе графа соседей: быстрее t-SNE, лучше сохраняет глобальную структуру, умеет transform",
     "Итог: PCA — сжатие и предобработка, t-SNE — только визуализация кластеров, UMAP — быстрая визуализация больших данных и иногда признаки"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "a6ca5245b841",
@@ -7188,7 +7496,8 @@
     "Борьба: удалить дублирующий признак, объединить в композитный, PCA, Ridge или Lasso",
     "Деревья и бустинги устойчивы по качеству, но важность признаков размазывается между дублями"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "6fc84afc0c6e",
@@ -7211,7 +7520,8 @@
     "Важно отличать малую долю класса от малого абсолютного числа примеров",
     "Решения: веса классов, подбор порога, ресемплинг (oversampling, SMOTE, undersampling), ансамбли с балансировкой, сбор данных"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "56f387839b6f",
@@ -7235,7 +7545,8 @@
     "Ресемплинг (oversampling, SMOTE, undersampling) применяют только к обучающей выборке внутри фолдов",
     "Оценивают по PR-AUC, F1, MCC, recall при заданной precision"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "7a126d47af1f",
@@ -7259,7 +7570,8 @@
     "Обманчивы accuracy, micro-усреднение и ROC-AUC при экстремальном дисбалансе",
     "При известной стоимости ошибок лучше оптимизировать cost-sensitive метрику"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "a02a85437630",
@@ -7282,7 +7594,8 @@
     "Утечка — информация, недоступная в момент предсказания: признаки от таргета, предобработка до разбиения, дубликаты",
     "Признак утечки — подозрительно высокая offline-метрика и провал в проде"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "yellow"
   },
   {
    "id": "a277296f35e2",
@@ -7305,7 +7618,8 @@
     "Leave-One-Out, Repeated KFold и Nested CV для подбора гиперпараметров без завышения оценки",
     "Предобработку обучают внутри каждого фолда через Pipeline, иначе утечка"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "59b9f224255e",
@@ -7328,7 +7642,8 @@
     "При малых данных помогают простые модели с регуляризацией, transfer learning, аугментация, активное обучение",
     "Кривые обучения показывают, поможет ли сбор новых данных"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "d378542ec09f",
@@ -7351,7 +7666,8 @@
     "Другие критерии: фиксированный бюджет, целевая метрика, сходимость лосса",
     "Если по валидации останавливаются, финальную оценку делают на отдельном тесте"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "162ed9afaf05",
@@ -7374,7 +7690,8 @@
     "Ансамбли с усреднением (бэггинг, случайный лес) и early stopping",
     "Это компромисс bias–variance: нельзя сильно увеличить смещение"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "9dc6451da505",
@@ -7397,7 +7714,8 @@
     "Методы на отдельной выборке: Platt scaling, isotonic regression, temperature scaling",
     "Калибровка монотонна и не меняет ROC-AUC"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "7f453e436d9c",
@@ -7420,7 +7738,8 @@
     "Учесть интерпретируемость и калибровку",
     "Победителя определяет A/B-тест, при прочих равных выбирают более простую модель"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "781f88ca5799",
@@ -7442,7 +7761,8 @@
     "Semi-supervised — немного разметки и много неразмеченных данных (pseudo-labeling)",
     "Обучение с подкреплением — агент получает награду за действия (RLHF)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "fc5bedaf96bc",
@@ -7465,7 +7785,8 @@
     "Выбор k: метод локтя, силуэт, Дэвис–Болдин, Калински–Харабаз и полезность для задачи",
     "Альтернативы: DBSCAN/HDBSCAN, GMM, агломеративная кластеризация"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "4ef88b0490e5",
@@ -7488,7 +7809,8 @@
     "Хэмминга и Жаккара — для бинарных данных и множеств",
     "Для обоих алгоритмов обязательно масштабировать признаки"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e4ade4fe8cce",
@@ -7511,7 +7833,8 @@
     "Adversarial validation и мониторинг качества по запоздалым меткам и прокси-метрикам",
     "Что делать: регулярное переобучение на свежих данных, доразметка, пересмотр признаков, откат или fallback"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "94f3993b95b8",
@@ -7534,7 +7857,8 @@
     "Бизнес-метрики, ради которых создана модель",
     "Хранить версии моделей и логировать входы и предсказания для разбора инцидентов"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "05746af80479",
@@ -7557,7 +7881,8 @@
     "Межэкспертное согласие (Cohen's/Fleiss' kappa) и golden set (honeypots) для оценки разметчиков",
     "Ускорение через предразметку моделью или LLM и активное обучение"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "fb208f2c8596",
@@ -7580,7 +7905,8 @@
     "Ошибки разметки находят через confident learning (cleanlab)",
     "Спорные кейсы выносят в отдельный класс, мягкие метки или исключают; чистку документируют"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "76097a2f9133",
@@ -7603,7 +7929,8 @@
     "Чаще всего используются `int`, `float`, `str`, `bool`, `list`, `dict`, `tuple`, `set`, `None`",
     "Изменяемые: `list`, `dict`, `set`, `bytearray`; остальные перечисленные неизменяемые"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "e97f6c775599",
@@ -7626,7 +7953,8 @@
     "Нельзя использовать изменяемые значения по умолчанию в аргументах функции — объект создаётся один раз",
     "`tuple` неизменяем, но список внутри него менять можно"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "63f1be9dbcd2",
@@ -7650,7 +7978,8 @@
     "Ключом может быть любой хешируемый объект: `int`, `str`, `tuple` из хешируемых, `frozenset`; `list`, `dict`, `set` — нельзя",
     "Хеш ключа должен быть стабилен и согласован с `__eq__` (равные объекты — равные хеши)"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "bdd51bd674bb",
@@ -7673,7 +8002,8 @@
     "Виды: линейный (кластеризация), квадратичный, двойное хеширование, псевдослучайный",
     "CPython использует открытую адресацию с псевдослучайным пробингом и подмешиванием старших битов хеша (`perturb`)"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "d3074dfcca9c",
@@ -7697,7 +8027,8 @@
     "Поиск `x in list` — $O(n)$, срез — $O(k)$ с поверхностной копией",
     "Для вставок с обоих концов лучше `collections.deque`, для проверок принадлежности — `set`"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "02d30b97ac40",
@@ -7720,7 +8051,8 @@
     "Объединение — $O(m + n)$, пересечение — $O(\\min(m, n))$",
     "Устройство как у словаря: открытая адресация, пробинг с подмешиванием битов хеша"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "01cfbd85181b",
@@ -7743,7 +8075,8 @@
     "maxlen превращает deque в кольцевой буфер",
     "Очередь с приоритетом — heapq с push и pop за O(log n)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "d0ed32971841",
@@ -7766,7 +8099,8 @@
     "При переопределении __eq__ Python обнуляет __hash__, его нужно определить согласованно по неизменяемым полям",
     "Проще всего @dataclass(frozen=True)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "6fdc0499ce46",
@@ -7788,7 +8122,8 @@
     "set — неупорядоченное множество уникальных хешируемых элементов, проверка вхождения в среднем O(1)",
     "set поддерживает операции множеств, неизменяемый аналог — frozenset"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "83b60ce74fd4",
@@ -7810,7 +8145,8 @@
     "Неизменяемые объекты снаружи ведут себя как переданные по значению",
     "Присваивание b = a не копирует объект; для копии нужны copy(), срез или deepcopy"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "1f8c32721b2a",
@@ -7832,7 +8168,8 @@
     "Правильный вариант — None по умолчанию и создание объекта внутри функции",
     "Линтеры (ruff B006) ловят эту ошибку"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "02e6e5ae35e8",
@@ -7854,7 +8191,8 @@
     "Хеш кортежа вычисляется из хешей элементов, поэтому кортеж со списком нехешируем",
     "Такой кортеж не может быть ключом словаря, а кортеж из неизменяемых элементов может"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "f905ccb2ae53",
@@ -7877,7 +8215,8 @@
     "Абстракция — выделение существенного и сокрытие деталей",
     "Абстрактные классы из `abc` задают контракт для наследников, экземпляр абстрактного класса создать нельзя"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "d6de62c71816",
@@ -7900,7 +8239,8 @@
     "В scikit-learn все модели реализуют `fit` и `predict`, поэтому `Pipeline`, `GridSearchCV` работают с любой моделью",
     "В PyTorch любой слой и модель — `nn.Module` с `forward`, вызов `model(x)` одинаков"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "0e7e38894b7e",
@@ -7924,7 +8264,8 @@
     "В ромбе D(B, C) с кооперативным `super()` `__init__` вызываются по MRO D, B, C, A, каждый ровно один раз",
     "Явный вызов `A.__init__(self)` ломает порядок: общий предок может вызваться дважды"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "e85490330cf1",
@@ -7946,7 +8287,8 @@
     "`cls` используется для данных всего класса и альтернативных конструкторов (`from_dict`, `from_json`)",
     "При вызове из наследника в `cls` приходит класс-наследник, поэтому фабрики корректны в иерархиях"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "eaa3ac8e4a88",
@@ -7969,7 +8311,8 @@
     "У `staticmethod` нет доступа к состоянию объекта или класса",
     "Выбор: нужен экземпляр — обычный метод, нужен класс — `classmethod`, ничего — `staticmethod`"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "ddf8ba8d3b6d",
@@ -7993,7 +8336,8 @@
     "`__str__` — читаемое представление для пользователя, `__repr__` — однозначное для разработчика",
     "Если `__str__` не определён, используется `__repr__`, поэтому сначала стоит реализовать `__repr__`"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "ada69b622fe4",
@@ -8016,7 +8360,8 @@
     "Объект создаёт `__new__`, а `__init__` наполняет его; если `__new__` вернул объект другого класса, `__init__` не вызывается",
     "`__new__` переопределяют редко: синглтоны, кэширование экземпляров, наследование от неизменяемых типов"
    ],
-   "importance": "gray"
+   "importance": "gray",
+   "topic_importance": "gray"
   },
   {
    "id": "b47f58ba6028",
@@ -8039,7 +8384,8 @@
     "@property выполняет код при чтении и записи атрибута, сохраняя синтаксис обращения",
     "Без setter атрибут становится доступным только для чтения"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "37ff30b136be",
@@ -8062,7 +8408,8 @@
     "Функция лучше для операций без состояния, класс с одним методом — антипаттерн",
     "Для контейнера данных подходят dataclass, NamedTuple, TypedDict"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "dc53c02f9d7e",
@@ -8085,7 +8432,8 @@
     "Dependency Injection и Repository",
     "Уметь привести пример применения паттерна из своего опыта"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "cb61e38bf525",
@@ -8108,7 +8456,8 @@
     "D — Dependency Inversion: зависеть от абстракций, а не от конкретных реализаций",
     "В Python абстракции выражают через abc.ABC или typing.Protocol"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "71444d60b458",
@@ -8131,7 +8480,8 @@
     "Pydantic BaseModel добавляет валидацию типов в рантайме и сериализацию",
     "dataclass сам типы в рантайме не проверяет"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "59c579457888",
@@ -8155,7 +8505,8 @@
     "Многозадачность кооперативная — переключение только в точках `await`",
     "Блокирующий вызов останавливает весь цикл, поэтому нужны асинхронные библиотеки, а CPU-нагрузку выносят в процессы"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "red"
   },
   {
    "id": "0ebc28fd819f",
@@ -8179,7 +8530,8 @@
     "Для CPU-bound задач на чистом Python потоки не дают параллелизма",
     "Обходят через `multiprocessing`, C-расширения (NumPy), `asyncio`; с 3.13 есть сборка без GIL (free-threading)"
    ],
-   "importance": "yellow"
+   "importance": "yellow",
+   "topic_importance": "red"
   },
   {
    "id": "3fb36f8bdc1e",
@@ -8203,7 +8555,8 @@
     "Асинхронности нужен асинхронный стек, блокирующий вызов останавливает весь цикл",
     "I/O-bound с множеством операций — asyncio, немного задач или синхронные библиотеки — потоки, CPU-bound — процессы"
    ],
-   "importance": "red"
+   "importance": "red",
+   "topic_importance": "red"
   },
   {
    "id": "5ad84b2c53fa",
@@ -8226,7 +8579,8 @@
     "Для CPU-bound потоки не помогают из-за GIL, а асинхронность блокирует цикл — нужна многопроцессность",
     "У процессов учитывают стоимость запуска и передачи данных, задачи должны быть крупными; альтернатива — библиотеки на C (NumPy)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "875426cc66c2",
@@ -8249,7 +8603,8 @@
     "Блокирующий вызов или долгий CPU-код внутри корутины останавливает весь loop",
     "Запуск через asyncio.run; блокирующий код — через to_thread или run_in_executor"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "6467bd24d736",
@@ -8272,7 +8627,8 @@
     "Для I/O GIL и так отпускается, подходят потоки и asyncio",
     "Free-threaded Python (PEP 703) и субинтерпретаторы; распределённые фреймворки Ray, Dask"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "4dadbff4be37",
@@ -8295,7 +8651,8 @@
     "Graceful shutdown: пул как контекстный менеджер, shutdown(wait=True) или close+join",
     "Обработка SIGTERM, Event или ядовитая пилюля в очереди; в asyncio — cancel и ожидание задач"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "62891ee7efc2",
@@ -8318,7 +8675,8 @@
     "Producer–consumer через ограниченные очереди даёт backpressure",
     "Запись батчами с чекпоинтом обработанных ID; при нехватке одной машины — Celery, Ray или img2dataset"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "ea3a103daff2",
@@ -8341,7 +8699,8 @@
     "Процессы не делят память: Queue, Pipe, shared_memory, Manager",
     "В asyncio есть свои Lock, Semaphore и Queue"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "red"
   },
   {
    "id": "0f4c19ee9fbf",
@@ -8364,7 +8723,8 @@
     "Добавить таймауты и ретраи с экспоненциальной задержкой на 429/5xx",
     "С синхронным клиентом — ThreadPoolExecutor; процессы избыточны"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "b1980e7e24dc",
@@ -8387,7 +8747,8 @@
     "В gather по умолчанию первое исключение пробрасывается, но остальные задачи не отменяются",
     "С return_exceptions=True исключения возвращаются в списке результатов"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "520eaedbd7ab",
@@ -8409,7 +8770,8 @@
     "Блокирующий вызов внутри корутины блокирует весь event loop",
     "Решение: асинхронные аналоги, asyncio.to_thread или run_in_executor, CPU-bound в ProcessPoolExecutor"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "c74fd0ae974f",
@@ -8432,7 +8794,8 @@
     "Операции со строкой длины k обычно O(k), хеш кэшируется",
     "Для шаблонов — модуль re и re.compile для многократного использования"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "cdce531d126d",
@@ -8455,7 +8818,8 @@
     "Малые числа и короткие строки кэшируются (interning)",
     "list — динамический массив с запасом ёмкости, append амортизированно O(1)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "5aa8a99cc5e3",
@@ -8478,7 +8842,8 @@
     "Внешняя сортировка и агрегация по частям",
     "Освобождать ссылки; в крайнем случае увеличить лимит или распределить обработку"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "35a5b39af5a2",
@@ -8501,7 +8866,8 @@
     "itemgetter и attrgetter быстрее lambda; стабильность позволяет сортировать в несколько проходов",
     "Для top-K — heapq.nlargest за O(n log k)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "6a54d940e641",
@@ -8524,7 +8890,8 @@
     "Для чисел — numpy.bincount или np.unique, в Pandas — value_counts",
     "В скользящем окне частоты обновляют инкрементально за O(1)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "8167433528ad",
@@ -8547,7 +8914,8 @@
     "Амортизированная сложность — средняя стоимость операции на длинной серии, как у list.append",
     "dict и set дают O(1) в среднем, но O(n) в худшем случае"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "5a42c3930fb1",
@@ -8569,7 +8937,8 @@
     "async with для асинхронных менеджеров",
     "Несколько менеджеров в одном with, динамическое число через ExitStack"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "68b34784ce4f",
@@ -8592,7 +8961,8 @@
     "Исключение из блока with пробрасывается в точку yield",
     "Асинхронные версии — __aenter__/__aexit__ или @asynccontextmanager"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "34a345d7abbd",
@@ -8614,7 +8984,8 @@
     "Каждый генератор — итератор, но не наоборот; у генераторов есть send, throw, close",
     "yield from делегирует выдачу вложенному итератору и возвращает значение его return"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "15fabd2a0765",
@@ -8637,7 +9008,8 @@
     "singledispatch — перегрузка по типу первого аргумента",
     "cached_property и total_ordering"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "8b69f5c0a222",
@@ -8659,7 +9031,8 @@
     "Применения: логирование, замер времени, кэширование, ретраи, проверка прав, регистрация обработчиков",
     "Обёртку стоит оборачивать в functools.wraps"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "red"
   },
   {
    "id": "8719b8bdee6b",
@@ -8682,7 +9055,8 @@
     "Обычная обёртка над корутиной выполнит логику «после» до реального выполнения",
     "Универсальный декоратор проверяет inspect.iscoroutinefunction"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "4f723e12defe",
@@ -8704,7 +9078,8 @@
     "Генератор вычисляет элементы лениво и занимает O(1) памяти, но проходится один раз без индексации",
     "Генераторное выражение — ленивый аналог list comprehension в круглых скобках"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "df4fb889847b",
@@ -8726,7 +9101,8 @@
     "Иерархия от общего базового класса позволяет ловить все ошибки библиотеки одной строкой",
     "При оборачивании сохранять причину через raise ... from e"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "24b290b7ce33",
@@ -8748,7 +9124,8 @@
     "LBYL лучше, когда ошибка частая и ожидаемая или при валидации ввода",
     "Ловить конкретные типы, держать try минимальным, не глушить ошибки молча"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "a6e54c606584",
@@ -8770,7 +9147,8 @@
     "При запуске python -O все assert удаляются",
     "Вместо него для таких случаев нужно явное if ...: raise"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "55bdb5f22355",
@@ -8793,7 +9171,8 @@
     "logger.exception сохраняет traceback",
     "Настраивать логирование один раз в точке входа, ленивое форматирование, структурированные JSON-логи, без секретов"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "dd46e748dbb2",
@@ -8816,7 +9195,8 @@
     "Минусы: ошибки типов в рантайме, хуже рефакторинг и производительность",
     "Аннотации и mypy/pyright дают часть плюсов статической типизации"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "efc818f54480",
@@ -8838,7 +9218,8 @@
     "Рантайм-библиотеки (Pydantic, FastAPI) используют аннотации для валидации",
     "Полезные конструкции typing: Optional, Union, Literal, TypedDict, Protocol, TypeVar"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "3d444f048753",
@@ -8861,7 +9242,8 @@
     "Безопасность: секреты, SQL-инъекции, eval и pickle",
     "Тесты и типы; замечания конкретные, с разделением блокирующих и пожеланий"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "6d7c3e13c502",
@@ -8884,7 +9266,8 @@
     "pre-commit хуки и те же проверки в CI",
     "Окружение и зависимости: venv, poetry или uv, pyproject.toml"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "5721a02c7b17",
@@ -8907,7 +9290,8 @@
     "Для ML: пустой текст, текст длиннее окна, NaN; для сервисов: таймауты и недоступность зависимостей",
     "Валидировать вход на границе системы и использовать property-based тесты (Hypothesis)"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "302b6bff2c72",
@@ -8929,7 +9313,8 @@
     "finally выполняется всегда, даже при return",
     "raise без аргументов пробрасывает исключение, raise ... from e сохраняет цепочку"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "yellow"
   },
   {
    "id": "da8c4d327e15",
@@ -8951,7 +9336,8 @@
     "Pandas даёт чтение форматов, работу с пропусками, groupby, merge, временные ряды",
     "Для больших таблиц часто используют Polars или DuckDB"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "0ef86280a8ea",
@@ -8974,7 +9360,8 @@
     "Подвох: (n,) − (n, 1) даёт матрицу (n, n), поэтому проверяют shape",
     "Те же правила действуют в PyTorch"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "c3d2098aca50",
@@ -8996,7 +9383,8 @@
     "Присваивать по условию через df.loc[mask, col], а не цепочкой (SettingWithCopyWarning)",
     "Полезные методы: groupby/agg, merge, pivot_table, value_counts, fillna, cut/qcut, get_dummies, stack/unstack, resample"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "f787d59b6f7a",
@@ -9018,7 +9406,8 @@
     "Middleware оборачивает каждый запрос и ответ целиком до роутинга",
     "Middleware глобальный и не знает об эндпоинте, dependency точечная и участвует в валидации и OpenAPI"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "34113c1964b4",
@@ -9041,7 +9430,8 @@
     "Клиент получает task_id и забирает результат позже или через вебхук",
     "Очередь даёт надёжность, ретраи и независимое масштабирование воркеров"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "47e25babd798",
@@ -9063,7 +9453,8 @@
     "PostgreSQL — строчная OLTP-СУБД с ACID для данных приложения",
     "Airflow — оркестратор пайплайнов: DAG задач с расписанием, ретраями и мониторингом"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "4f7f58eb99f4",
@@ -9086,7 +9477,8 @@
     "Dockerfile, кэш слоёв, multi-stage build, docker compose, volumes",
     "Для GPU — NVIDIA Container Toolkit, в проде — Kubernetes"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "99cc554b7d75",
@@ -9109,7 +9501,8 @@
     "Сложность минимальной подстроки O(|s| + |t|)",
     "Проговорить инвариант окна и краевые случаи"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "167c74fc45ef",
@@ -9131,7 +9524,8 @@
     "Для подматрицы k×k: построить префиксы за O(n·m) и перебрать окна за O(1) каждое",
     "Без ограничения размера максимальное среднее — это максимальный элемент"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "81c0919f47d8",
@@ -9153,7 +9547,8 @@
     "Сложность O(n) по времени и памяти",
     "Краевые случаи: пустое множество, одна точка, дубликаты, точки на оси, вещественные координаты"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   },
   {
    "id": "15c8a1ebcaf9",
@@ -9176,7 +9571,8 @@
     "Для кратчайшего пути — BFS с deque, для ДП — итеративное заполнение снизу вверх",
     "Python не оптимизирует хвостовую рекурсию"
    ],
-   "importance": "green"
+   "importance": "green",
+   "topic_importance": "green"
   }
  ]
 }

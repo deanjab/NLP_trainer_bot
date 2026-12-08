@@ -1,4 +1,5 @@
-from app.db import Database
+from app.db import SCHEMA, Database
+from app.models import Card
 from prep.parsing import parse_markdown
 
 PAGE = """# T
@@ -105,3 +106,16 @@ def test_old_database_gets_importance_column(tmp_path):
     cards[0].importance = "yellow"
     db.upsert_cards(cards)
     assert db.get_card(cards[0].id).importance == "yellow"
+
+
+def test_topic_importance_is_stored_and_migrated(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    con = sqlite3.connect(path)
+    con.executescript(SCHEMA.replace(",\n    topic_importance TEXT NOT NULL DEFAULT ''", ""))
+    con.close()
+    db = Database(path)
+    c = Card(section="", topic="T", question="Q?", answer_md="A", subtopic="S", topic_importance="red")
+    db.upsert_cards([c])
+    assert db.get_card(c.id).topic_importance == "red"
+    assert db.topic_hot_ids(c.topic_id) == [c.id] and db.topic_hot_counts(c.topic_id) == (1, 0)

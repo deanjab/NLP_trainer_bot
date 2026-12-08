@@ -152,7 +152,7 @@ async def test_subtopic_text_answer_dispute_and_stats(env, monkeypatch):
     await dp.feed_update(bot, msg("BatchNorm нормализует активации по батчу"))
     result = "\n".join(session.sent()[-2:])
     assert "🎯 <b>4.5/10</b> · полнота 50% · ошибок: 1" in result
-    assert "⚠️ <b>Упущено</b>\n• на инференсе скользящие средние" in result
+    assert "❌ <b>Упущено</b>\n• на инференсе скользящие средние" in result
     assert "не сказал, зачем" in result and "в NLP используют LN" in result
     assert "📚 <b>Эталон</b>\nКратко: <b>BatchNorm</b>" in result
     assert "📈 <b>Этот вопрос</b>: попыток 1 · 4.5" in result
@@ -181,7 +181,7 @@ async def test_subtopic_text_answer_dispute_and_stats(env, monkeypatch):
     await dp.feed_update(bot, msg("/stats"))
     stats = session.sent()[-1]
     assert "Отвечено вопросов: <b>2</b> из 3" in stats
-    assert "🔴 Нормализация: 2/2 · ср. 4" in stats and "⚪ Регуляризация: 0/1" in stats
+    assert "❌ Нормализация: 2/2 · ср. 4" in stats and "🆕 Регуляризация: 0/1" in stats
     assert "Слабые вопросы" in stats and "LayerNorm" in stats
 
 
@@ -261,3 +261,20 @@ async def test_pick_a_question_from_the_list(env):
     assert any(t.startswith("▫️ Что такое BatchNorm?") for t, _ in items)  # no level yet
     await dp.feed_update(bot, cb(f"p:{cards[1].id}:{sub}"))
     assert "Что такое LayerNorm?" in session.sent()[-1] and "1/2" in session.sent()[-1]
+
+
+async def test_hot_subtopic_uses_importance_within_topic(env):
+    bot, dp, session, db, cards, llm = env
+    for c, lvl in zip(cards, ("red", "green", "yellow")):
+        c.topic_importance = lvl
+    db.upsert_cards(cards)
+    topic = cards[0].topic_id
+    await dp.feed_update(bot, cb(f"t:{topic}"))
+    items = kb_of(session)
+    hot = [(t, d) for t, d in items if t.startswith("⭐ Важные")]
+    assert hot == [("⭐ Важные (🔴+🟡 темы) · 0/2", f"s:hot:{topic}:")]
+    assert any(t.startswith("🆕 ") for t, _ in items)  # progress marks are not circles
+    await dp.feed_update(bot, cb(f"s:hot:{topic}:"))
+    asked = card_by_question(db, session, cards)
+    assert asked.topic_importance in ("red", "yellow")
+    assert "1/2" in session.sent()[-1]
