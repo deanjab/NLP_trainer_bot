@@ -16,6 +16,7 @@ from .dataset import load_cards
 from .db import Database
 from .llm import LLMClient
 from .session import Sessions
+from .theses_job import fill_missing_theses
 
 
 class OnlyOwner(BaseMiddleware):
@@ -46,7 +47,7 @@ async def run() -> None:
         cards = load_cards(settings.dataset_path)
         with_theses = sum(1 for c in cards if c.theses)
         logging.info("Тезисы есть у %d из %d вопросов%s", with_theses, len(cards),
-                     "" if with_theses else " (запусти python -m prep theses локально и закоммить cards.json)")
+                     "" if with_theses == len(cards) else " (остальные бот выделит фоном, если задан LLM_API_KEY)")
         res = db.upsert_cards(cards)
         logging.info("Датасет %s: новых %d, изменённых %d, без изменений %d, убрано %d",
                      settings.dataset_path, res.added, res.updated, res.unchanged, res.removed)
@@ -63,6 +64,7 @@ async def run() -> None:
     await bot.set_my_commands([
         BotCommand(command="menu", description="Главное меню"),
         BotCommand(command="topics", description="Темы и подтемы"),
+        BotCommand(command="important", description="По важности, темы вперемешку"),
         BotCommand(command="random", description="Случайные по всем темам"),
         BotCommand(command="repeat", description="Повторение"),
         BotCommand(command="stats", description="Статистика"),
@@ -70,7 +72,14 @@ async def run() -> None:
         BotCommand(command="help", description="Помощь"),
     ])
     logging.info("Бот запущен, вопросов в базе: %d", db.card_count())
-    await dp.start_polling(bot)
+    job = None
+    if llm is not None and settings.auto_theses:
+        job = asyncio.create_task(fill_missing_theses(db, llm, settings.theses_model, settings.llm_delay_s))
+    try:
+        await dp.start_polling(bot)
+    finally:
+        if job is not None:
+            job.cancel()
 
 
 def main() -> None:

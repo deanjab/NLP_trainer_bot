@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS cards (
     position INTEGER NOT NULL DEFAULT 0,
     content_hash TEXT NOT NULL,
     active INTEGER NOT NULL DEFAULT 1,
-    updated_at REAL NOT NULL
+    updated_at REAL NOT NULL,
+    importance TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS cards_sub ON cards(subtopic_id, position);
 
@@ -106,6 +107,13 @@ class Database:
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        cols = {r["name"] for r in self.conn.execute("PRAGMA table_info(cards)")}
+        if "importance" not in cols:  # databases created before importance levels
+            with self.conn:
+                self.conn.execute("ALTER TABLE cards ADD COLUMN importance TEXT NOT NULL DEFAULT ''")
 
     # ------------------------------------------------------------ cards
 
@@ -128,21 +136,26 @@ class Database:
                 else:
                     res.unchanged += 1
                 self.conn.execute(
+                    # Theses generated on the server (fill_missing_theses) live only in the DB:
+                    # keep them while the dataset has none and the card text did not change.
                     """INSERT INTO cards (id, topic_id, subtopic_id, section, topic, subtopic, question,
                            answer_md, short_md, theses_json, source_url, position, content_hash,
-                           active, updated_at)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)
+                           active, updated_at, importance)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)
                        ON CONFLICT(id) DO UPDATE SET topic_id=excluded.topic_id,
                            subtopic_id=excluded.subtopic_id, section=excluded.section,
                            topic=excluded.topic, subtopic=excluded.subtopic,
                            question=excluded.question, answer_md=excluded.answer_md,
-                           short_md=excluded.short_md, theses_json=excluded.theses_json,
+                           short_md=excluded.short_md,
+                           theses_json=CASE WHEN excluded.theses_json='[]'
+                                             AND cards.content_hash=excluded.content_hash
+                                        THEN cards.theses_json ELSE excluded.theses_json END,
                            source_url=excluded.source_url, position=excluded.position,
                            content_hash=excluded.content_hash, active=1,
-                           updated_at=excluded.updated_at""",
+                           updated_at=excluded.updated_at, importance=excluded.importance""",
                     (cid, c.topic_id, c.subtopic_id, c.section, c.topic, c.subtopic, c.question,
                      c.answer_md, c.short_md, json.dumps(c.theses, ensure_ascii=False),
-                     c.source_url, c.position, c.hash, now),
+                     c.source_url, c.position, c.hash, now, c.importance),
                 )
             for r in self.conn.execute("SELECT id FROM cards WHERE active=1").fetchall():
                 if r["id"] not in seen:
@@ -156,7 +169,50 @@ class Database:
             section=r["section"], topic=r["topic"], question=r["question"], answer_md=r["answer_md"],
             subtopic=r["subtopic"], source_url=r["source_url"], position=r["position"],
             short_md=r["short_md"], theses=json.loads(r["theses_json"] or "[]"),
+            importance=r["importance"] or "",
         )
+
+    def missing_theses_ids(self) -> list[str]:
+        rows = self.conn.execute(
+            "SELECT id FROM cards WHERE active=1 AND COALESCE(theses_json,'[]')='[]' ORDER BY rowid")
+        return [r["id"] for r in rows.fetchall()]
+
+    def set_theses(self, card_id: str, theses: list[str]) -> None:
+        with self.conn:
+            self.conn.execute("UPDATE cards SET theses_json=? WHERE id=?",
+                              (json.dumps(theses, ensure_ascii=False), card_id))
+
+    # ------------------------------------------------------- importance
+
+    def importance_counts(self) -> dict[str, tuple[int, int]]:
+        """``{level: (total, answered)}`` over active cards."""
+        rows = self.conn.execute(
+            """SELECT c.importance lvl, COUNT(*) n,
+                      SUM(CASE WHEN COALESCE(p.attempts,0)>0 THEN 1 ELSE 0 END) answered
+               FROM cards c LEFT JOIN progress p ON p.card_id=c.id
+               WHERE c.active=1 GROUP BY c.importance""").fetchall()
+        return {r["lvl"]: (r["n"], r["answered"] or 0) for r in rows}
+
+    def importance_ids(self, level: str, unseen: bool | None = None) -> list[str]:
+        """Cards of one importance level across all topics; ``unseen`` filters by attempts."""
+        cond = ""
+        if unseen is True:
+            cond = " AND COALESCE(p.attempts,0)=0"
+        elif unseen is False:
+            cond = " AND COALESCE(p.attempts,0)>0"
+        rows = self.conn.execute(
+            f"""SELECT c.id FROM cards c LEFT JOIN progress p ON p.card_id=c.id
+                WHERE c.active=1 AND c.importance=?{cond} ORDER BY c.rowid""", (level,))
+        return [r["id"] for r in rows.fetchall()]
+
+    def question_list(self, topic_id: str | None = None, subtopic_id: str | None = None
+                      ) -> list[tuple[str, str, str, float | None]]:
+        """``(card_id, question, importance, last_score)`` in dataset order."""
+        f, a = self._filter(topic_id, subtopic_id)
+        rows = self.conn.execute(
+            f"""SELECT c.id, c.question, c.importance, p.last_score FROM cards c
+                LEFT JOIN progress p ON p.card_id=c.id WHERE c.active=1{f} ORDER BY c.rowid""", a)
+        return [(r["id"], r["question"], r["importance"] or "", r["last_score"]) for r in rows.fetchall()]
 
     def get_card(self, card_id: str) -> Card | None:
         r = self.conn.execute("SELECT * FROM cards WHERE id=?", (card_id,)).fetchone()
@@ -180,6 +236,10 @@ class Database:
             (topic_id,),
         ).fetchall()
         return [(r["subtopic_id"], r["subtopic"] or "Без подтемы", r["n"]) for r in rows]
+
+    def question_topic_id(self, subtopic_id: str) -> str:
+        r = self.conn.execute("SELECT topic_id FROM cards WHERE subtopic_id=? LIMIT 1", (subtopic_id,)).fetchone()
+        return r["topic_id"] if r else ""
 
     def topic_name(self, topic_id: str = "", subtopic_id: str = "") -> str:
         if subtopic_id:

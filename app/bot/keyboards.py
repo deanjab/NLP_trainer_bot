@@ -3,6 +3,8 @@ from __future__ import annotations
 from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
+from ..session import IMPORTANCE, importance_icon
+
 
 class Menu(CallbackData, prefix="m"):
     action: str  # menu | topics | random | repeat | stats
@@ -16,6 +18,21 @@ class Start(CallbackData, prefix="s"):
     mode: str  # train | repeat
     topic_id: str = ""
     subtopic_id: str = ""
+
+
+class ImpPick(CallbackData, prefix="i"):
+    level: str  # red | yellow | green | gray | hot
+
+
+class QList(CallbackData, prefix="q"):
+    topic_id: str = ""  # set: choose a subtopic to list
+    subtopic_id: str = ""  # set: list its questions
+    page: int = 0
+
+
+class QPick(CallbackData, prefix="p"):
+    card_id: str
+    subtopic_id: str
 
 
 class CardAct(CallbackData, prefix="c"):
@@ -40,6 +57,7 @@ def mark(avg: float | None) -> str:
 def main_menu() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [btn("📚 Темы и подтемы", Menu(action="topics"))],
+        [btn("⭐ По важности (темы вперемешку)", Menu(action="importance"))],
         [btn("🎲 Случайные по всем", Menu(action="random")), btn("🔁 Повторение", Menu(action="repeat"))],
         [btn("📊 Статистика", Menu(action="stats"))],
     ])
@@ -57,8 +75,62 @@ def subtopics_kb(topic_id: str, rows: list[tuple[str, str, int, float | None, in
     kb = [[btn("▶️ Все подтемы вперемешку", Start(mode="train", topic_id=topic_id))]]
     kb += [[btn(f"{mark(avg)} {name} · {ans}/{n}", Start(mode="train", subtopic_id=sid))]
            for sid, name, n, avg, ans in rows]
+    kb.append([btn("📋 Выбрать конкретный вопрос", QList(topic_id=topic_id))])
     kb.append([btn("🔁 Повторить слабые в теме", Start(mode="repeat", topic_id=topic_id))])
     kb.append([btn("⬅️ Темы", Menu(action="topics"))])
+    return InlineKeyboardMarkup(inline_keyboard=kb)
+
+
+def list_subtopics_kb(topic_id: str, rows: list[tuple[str, str, int]]) -> InlineKeyboardMarkup:
+    """rows: (subtopic_id, name, total) — pick a subtopic to see its questions."""
+    kb = [[btn(f"📋 {name} · {n}", QList(subtopic_id=sid))] for sid, name, n in rows]
+    kb.append([btn("⬅️ Подтемы", TopicPick(topic_id=topic_id))])
+    return InlineKeyboardMarkup(inline_keyboard=kb)
+
+
+PAGE_SIZE = 8
+
+
+def _short(text: str, limit: int = 56) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def question_list_kb(subtopic_id: str, topic_id: str, rows: list[tuple[str, str, str, float | None]],
+                     page: int) -> InlineKeyboardMarkup:
+    """rows: (card_id, question, importance, last_score). Importance circle, then the last score."""
+    pages = max(1, (len(rows) + PAGE_SIZE - 1) // PAGE_SIZE)
+    page = min(max(page, 0), pages - 1)
+    kb = []
+    for cid, question, level, score in rows[page * PAGE_SIZE:(page + 1) * PAGE_SIZE]:
+        done = "" if score is None else f" · {score:.0f}/10"
+        kb.append([btn(f"{importance_icon(level)} {_short(question)}{done}",
+                       QPick(card_id=cid, subtopic_id=subtopic_id))])
+    nav = []
+    if page > 0:
+        nav.append(btn("◀️", QList(subtopic_id=subtopic_id, page=page - 1)))
+    if pages > 1:
+        nav.append(btn(f"{page + 1}/{pages}", QList(subtopic_id=subtopic_id, page=page)))
+    if page < pages - 1:
+        nav.append(btn("▶️", QList(subtopic_id=subtopic_id, page=page + 1)))
+    if nav:
+        kb.append(nav)
+    kb.append([btn("⬅️ Подтемы", QList(topic_id=topic_id))])
+    return InlineKeyboardMarkup(inline_keyboard=kb)
+
+
+def importance_kb(counts: dict[str, tuple[int, int]]) -> InlineKeyboardMarkup:
+    """counts: {level: (total, answered)}"""
+    kb = []
+    hot = [counts.get(x, (0, 0)) for x in ("red", "yellow")]
+    if sum(t for t, _ in hot):
+        kb.append([btn(f"🔥 🔴+🟡 вместе · {sum(a for _, a in hot)}/{sum(t for t, _ in hot)}",
+                       ImpPick(level="hot"))])
+    for level, (icon, name) in IMPORTANCE.items():
+        total, answered = counts.get(level, (0, 0))
+        if total:
+            kb.append([btn(f"{icon} {name} · {answered}/{total}", ImpPick(level=level))])
+    kb.append([btn("⬅️ Меню", Menu(action="menu"))])
     return InlineKeyboardMarkup(inline_keyboard=kb)
 
 

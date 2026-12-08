@@ -223,3 +223,41 @@ async def test_repeat_queue(env):
     db.add_attempt(cards[1].id, 2.0, "train", now=1.0)
     await dp.feed_update(bot, msg("/repeat"))
     assert "LayerNorm" in session.sent()[-1]
+
+
+def kb_of(session):
+    for c in reversed(session.calls):
+        markup = getattr(c, "reply_markup", None)
+        if markup:
+            return [(b.text, b.callback_data) for row in markup.inline_keyboard for b in row]
+    return []
+
+
+async def test_importance_menu_mixes_topics(env):
+    bot, dp, session, db, cards, llm = env
+    for c, lvl in zip(cards, ("red", "green", "red")):
+        c.importance = lvl
+    db.upsert_cards(cards)
+    await dp.feed_update(bot, cb("m:importance"))
+    labels = [t for t, _ in kb_of(session)]
+    assert "🔴 Must-know · 0/2" in labels and "🟢 Желательно · 0/1" in labels
+    assert not any("⚪" in t for t in labels)  # empty levels are hidden
+    await dp.feed_update(bot, cb("i:red"))
+    asked = card_by_question(db, session, cards)
+    assert asked.importance == "red" and "🔴 Must-know" in session.sent()[-1]
+    assert "1/2" in session.sent()[-1]  # BatchNorm + Dropout from two subtopics
+
+
+async def test_pick_a_question_from_the_list(env):
+    bot, dp, session, db, cards, llm = env
+    cards[1].importance = "yellow"
+    db.upsert_cards(cards)
+    topic, sub = cards[0].topic_id, cards[0].subtopic_id
+    await dp.feed_update(bot, cb(f"q:{topic}::0"))
+    assert any(d == f"q::{sub}:0" for _, d in kb_of(session))
+    await dp.feed_update(bot, cb(f"q::{sub}:0"))
+    items = kb_of(session)
+    assert ("🟡 Что такое LayerNorm?", f"p:{cards[1].id}:{sub}") in items
+    assert any(t.startswith("▫️ Что такое BatchNorm?") for t, _ in items)  # no level yet
+    await dp.feed_update(bot, cb(f"p:{cards[1].id}:{sub}"))
+    assert "Что такое LayerNorm?" in session.sent()[-1] and "1/2" in session.sent()[-1]

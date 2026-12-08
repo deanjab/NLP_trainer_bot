@@ -19,7 +19,50 @@ _BOLD_ITALIC = re.compile(rf"\*\*\*(\S{_NOPARA}*?)\*\*\*", re.S)
 _BOLD = re.compile(rf"\*\*(\S{_NOPARA}*?)\*\*", re.S)
 _ITALIC = re.compile(r"(?<![*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])")
 _HEADING = re.compile(r"^#{1,6}\s+(.*)$", re.M)
+_TABLE = re.compile(r"(?:^[ \t]*\|.*\|[ \t]*(?:\n|$)){2,}", re.M)
+_TABLE_SEP = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+PRE_TABLE_WIDTH = 34  # wider tables do not fit a phone screen as monospace text
 _BULLET = re.compile(r"^(\s*)[-*+]\s+", re.M)
+
+
+def _cells(line: str) -> list[str]:
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|") and not line.endswith("\\|"):
+        line = line[:-1]
+    return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line)]
+
+
+def _plain(cell: str) -> str:
+    cell = re.sub(r"\*\*(.+?)\*\*|__(.+?)__", lambda m: m.group(1) or m.group(2), cell)
+    cell = re.sub(r"`([^`]+)`", r"\1", cell)
+    return re.sub(r"\$([^$]+)\$", lambda m: latex_to_text(m.group(1)), cell)
+
+
+def table_to_md(block: str) -> str:
+    """Telegram has no tables. A narrow table becomes aligned monospace text,
+    a wide one becomes a list: one item per row, «header: value» inside."""
+    lines = [ln for ln in block.strip("\n").split("\n") if ln.strip()]
+    if len(lines) < 2 or not _TABLE_SEP.match(lines[1]):
+        return block
+    header = _cells(lines[0])
+    rows = [_cells(ln) for ln in lines[2:]]
+    n = len(header)
+    rows = [(r + [""] * n)[:n] for r in rows]
+    plain = [[_plain(c) for c in r] for r in [header] + rows]
+    widths = [max(len(r[i]) for r in plain) for i in range(n)]
+    if sum(widths) + 3 * (n - 1) <= PRE_TABLE_WIDTH:
+        fmt = lambda r: " │ ".join(c.ljust(w) for c, w in zip(r, widths)).rstrip()  # noqa: E731
+        sep = "─┼─".join("─" * w for w in widths)
+        body = "\n".join([fmt(plain[0]), sep] + [fmt(r) for r in plain[1:]])
+        return f"\n```\n{body}\n```\n"
+    items = []
+    for r in rows:
+        first = r[0] or "—"
+        rest = [f"{h}: {v}" if h else v for h, v in zip(header[1:], r[1:]) if v]
+        items.append(f"- **{first}**" + (" — " + "; ".join(rest) if rest else ""))
+    return "\n" + "\n".join(items) + "\n"
 
 
 def md_to_html(md: str) -> str:
@@ -29,8 +72,13 @@ def md_to_html(md: str) -> str:
         slots.append(fragment)
         return f"\x00{len(slots) - 1}\x00"
 
-    text = _FENCE.sub(lambda m: keep(f"<pre>{html.escape(m.group(1).rstrip())}</pre>"), md)
-    text = _BLOCK_MATH.sub(lambda m: keep(f"<code>{html.escape(latex_to_text(m.group(1)))}</code>"), text)
+    def fence(m: re.Match) -> str:
+        return keep(f"<pre>{html.escape(m.group(1).rstrip())}</pre>")
+
+    text = _FENCE.sub(fence, md)
+    text = _TABLE.sub(lambda m: _FENCE.sub(fence, table_to_md(m.group(0))), text)
+    # a display formula: its own line, regular font (monospace made formulas look like code)
+    text = _BLOCK_MATH.sub(lambda m: keep(html.escape(latex_to_text(m.group(1)))), text)
     text = _INLINE_MATH.sub(lambda m: keep(f"<i>{html.escape(latex_to_text(m.group(1)))}</i>"), text)
     text = _INLINE_CODE.sub(lambda m: keep(f"<code>{html.escape(m.group(1))}</code>"), text)
     text = _LINK.sub(

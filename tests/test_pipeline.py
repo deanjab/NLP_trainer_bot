@@ -46,3 +46,19 @@ async def test_build_theses_rebuild(tmp_path: Path):
     assert (st["changed"], st["kept_theses"]) == (1, 1)
     cards = load_cards(out)
     assert cards[0].theses and not cards[1].theses
+
+
+def test_build_applies_importance(tmp_path):
+    import json
+    from app.dataset import load_cards
+    from prep.pipeline import build
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "X (кратко).md").write_text("# T\n## A\n> Q1\nA1\n> Q2\nA2\n", encoding="utf-8")
+    out = tmp_path / "cards.json"
+    build(raw, out)
+    first = load_cards(out)[0]
+    (tmp_path / "importance.json").write_text(json.dumps({first.id: "red", "zzz": "bogus"}), encoding="utf-8")
+    st = build(raw, out)
+    assert st["with_importance"] == 1
+    assert [c.importance for c in load_cards(out)] == ["red", ""]

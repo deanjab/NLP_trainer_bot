@@ -10,6 +10,27 @@ from .db import Database
 
 MODE_TITLES = {"train": "Тренировка", "repeat": "Повторение"}
 
+# Importance levels from the interview statistics (see data/importance.json)
+IMPORTANCE = {
+    "red": ("🔴", "Must-know"),
+    "yellow": ("🟡", "Важно"),
+    "green": ("🟢", "Желательно"),
+    "gray": ("⚪", "Нет в статистике"),
+}
+# "hot" = red + yellow together
+IMPORTANCE_GROUPS = {"hot": ("red", "yellow")}
+
+
+def importance_icon(level: str) -> str:
+    return IMPORTANCE.get(level, ("▫️", ""))[0]
+
+
+def importance_label(level: str) -> str:
+    if level in IMPORTANCE_GROUPS:
+        return " + ".join(f"{importance_icon(x)} {IMPORTANCE[x][1]}" for x in IMPORTANCE_GROUPS[level])
+    icon, name = IMPORTANCE.get(level, ("", ""))
+    return f"{icon} {name}".strip()
+
 
 @dataclass
 class Session:
@@ -56,6 +77,24 @@ def build_queue(db: Database, mode: str, topic_id: str | None = None, subtopic_i
         due_set = set(due)
         return due + [i for i in db.weak_ids(topic_id, subtopic_id) if i not in due_set]
     raise ValueError(mode)
+
+
+def importance_queue(db: Database, level: str, rng: random.Random | None = None) -> list[str]:
+    """Questions of one importance level (or group), all topics mixed, unanswered first."""
+    rng = rng or random.Random()
+    levels = IMPORTANCE_GROUPS.get(level, (level,))
+    unseen = [i for lv in levels for i in db.importance_ids(lv, unseen=True)]
+    rest = [i for lv in levels for i in db.importance_ids(lv, unseen=False)]
+    rng.shuffle(unseen)
+    rng.shuffle(rest)
+    return unseen + rest
+
+
+def picked_queue(db: Database, card_id: str, subtopic_id: str,
+                 rng: random.Random | None = None) -> list[str]:
+    """The picked question first, then the rest of its subtopic as in ``train``."""
+    rest = build_queue(db, "train", subtopic_id=subtopic_id or None, rng=rng)
+    return [card_id] + [i for i in rest if i != card_id]
 
 
 class Sessions:

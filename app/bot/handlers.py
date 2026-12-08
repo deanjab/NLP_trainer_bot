@@ -16,9 +16,11 @@ from ..db import Database
 from ..llm import LLMClient, Verdict
 from ..models import Card
 from ..render import md_to_html, split_html, strip_tags
-from ..session import Session, Sessions, build_queue
-from .keyboards import (CardAct, Menu, Start, TopicPick, dispute_kb, main_menu, mark, question_kb,
-                        result_kb, self_grade_kb, subtopics_kb, topics_kb)
+from ..session import (Session, Sessions, build_queue, importance_label, importance_queue,
+                       picked_queue)
+from .keyboards import (CardAct, ImpPick, Menu, QList, QPick, Start, TopicPick, dispute_kb,
+                        importance_kb, list_subtopics_kb, main_menu, mark, question_kb,
+                        question_list_kb, result_kb, self_grade_kb, subtopics_kb, topics_kb)
 
 log = logging.getLogger(__name__)
 
@@ -28,10 +30,22 @@ HELP = (
     "я оценю ответ по ключевым тезисам эталона: полнота и фактические ошибки, балл 0–10. "
     "После оценки покажу эталон, а по кнопке — полный ответ.\n\n"
     "/topics — темы и подтемы\n"
+    "/important — вопросы по важности, темы вперемешку\n"
     "/random — случайные вопросы по всем темам\n"
     "/repeat — повторить слабые и те, что пора повторить\n"
     "/stats — статистика\n"
     "/stop — закончить сессию"
+)
+
+IMPORTANCE_HELP = (
+    "⭐ <b>Вопросы по важности</b>\n\n"
+    "Уровень посчитан по статистике реальных собеседований на NLP-позиции "
+    "(сколько раз тема встречалась):\n"
+    "🔴 <b>Must-know</b> — самые частые темы, спрашивают почти везде\n"
+    "🟡 <b>Важно</b> — спрашивают регулярно\n"
+    "🟢 <b>Желательно</b> — встречается редко\n"
+    "⚪ <b>Нет в статистике</b> — на собесах не попадалось\n\n"
+    "Темы идут вперемешку, сначала вопросы, на которые ещё не отвечал."
 )
 
 STATUS_LABEL = {"covered": "✅", "partial": "🟡", "missed": "⚠️"}
@@ -122,6 +136,8 @@ def setup_router(settings: Settings, db: Database, sessions: Sessions, llm: LLMC
         head = f"<b>{html.escape(card.topic)}</b>"
         if card.subtopic:
             head += f" → {html.escape(card.subtopic)}"
+        if card.importance:
+            head += f"\n{importance_label(card.importance)}"
         tries = len([a for a in db.attempts(s.current) if a.effective is not None])
         seen = f" · уже отвечал {tries} раз" if tries else " · новый"
         hint = "🎙 Ответь голосовым или текстом" if llm else "✍️ Ответь текстом или голосом (оценка вручную)"
@@ -147,14 +163,16 @@ def setup_router(settings: Settings, db: Database, sessions: Sessions, llm: LLMC
             reply_markup=main_menu(),
         )
 
-    async def start_session(bot: Bot, chat_id: int, mode: str, topic_id: str = "", subtopic_id: str = "") -> None:
-        queue = build_queue(db, mode, topic_id or None, subtopic_id or None)
+    async def start_session(bot: Bot, chat_id: int, mode: str, topic_id: str = "", subtopic_id: str = "",
+                            queue: list[str] | None = None, title: str | None = None) -> None:
+        if queue is None:
+            queue = build_queue(db, mode, topic_id or None, subtopic_id or None)
         if not queue:
             msg = ("Повторять пока нечего 🎉" if mode == "repeat"
                    else "Вопросов нет: подготовь датасет (python -m prep build) и перезапусти бота.")
             await bot.send_message(chat_id, msg, reply_markup=main_menu())
             return
-        title = db.topic_name(topic_id, subtopic_id)
+        title = title or db.topic_name(topic_id, subtopic_id)
         if mode == "repeat":
             title = f"Повторение · {title}"
         s = sessions.start(chat_id, Session(mode=mode, queue=queue, title=title))
@@ -204,6 +222,10 @@ def setup_router(settings: Settings, db: Database, sessions: Sessions, llm: LLMC
     @r.message(Command("topics"))
     async def cmd_topics(m: Message) -> None:
         await m.answer("Выбери тему:", reply_markup=topics_kb(topic_rows()))
+
+    @r.message(Command("important"))
+    async def cmd_important(m: Message) -> None:
+        await m.answer(IMPORTANCE_HELP, reply_markup=importance_kb(db.importance_counts()))
 
     @r.message(Command("random"))
     async def cmd_random(m: Message, bot: Bot) -> None:
@@ -310,9 +332,48 @@ def setup_router(settings: Settings, db: Database, sessions: Sessions, llm: LLMC
         elif a == "repeat":
             await drop_kb(q.message)
             await start_session(bot, chat_id, "repeat")
+        elif a == "importance":
+            await q.message.edit_text(IMPORTANCE_HELP, reply_markup=importance_kb(db.importance_counts()))
         elif a == "stats":
             for part in split_html(stats_text()):
                 await bot.send_message(chat_id, part)
+
+    @r.callback_query(ImpPick.filter())
+    async def on_importance(q: CallbackQuery, callback_data: ImpPick, bot: Bot) -> None:
+        await q.answer()
+        await drop_kb(q.message)
+        level = callback_data.level
+        await start_session(bot, q.message.chat.id, "train", queue=importance_queue(db, level),
+                            title=f"По важности · {importance_label(level)}")
+
+    @r.callback_query(QList.filter())
+    async def on_qlist(q: CallbackQuery, callback_data: QList) -> None:
+        await q.answer()
+        sid, tid = callback_data.subtopic_id, callback_data.topic_id
+        try:
+            if sid:
+                rows = db.question_list(subtopic_id=sid)
+                parent = db.question_topic_id(sid)
+                await q.message.edit_text(
+                    f"<b>{html.escape(db.topic_name(subtopic_id=sid))}</b>\n"
+                    "Выбери вопрос. 🔴 must-know · 🟡 важно · 🟢 желательно · ⚪ нет в статистике; "
+                    "справа — последний балл.",
+                    reply_markup=question_list_kb(sid, parent, rows, callback_data.page))
+            else:
+                await q.message.edit_text(
+                    f"<b>{html.escape(db.topic_name(tid))}</b> — из какой подтемы вопрос?",
+                    reply_markup=list_subtopics_kb(tid, db.subtopics(tid)))
+        except TelegramBadRequest:  # "message is not modified" when tapping the page counter
+            pass
+
+    @r.callback_query(QPick.filter())
+    async def on_qpick(q: CallbackQuery, callback_data: QPick, bot: Bot) -> None:
+        await q.answer()
+        await drop_kb(q.message)
+        sid = callback_data.subtopic_id
+        await start_session(bot, q.message.chat.id, "train",
+                            queue=picked_queue(db, callback_data.card_id, sid),
+                            title=db.topic_name(subtopic_id=sid))
 
     @r.callback_query(TopicPick.filter())
     async def on_topic(q: CallbackQuery, callback_data: TopicPick) -> None:
