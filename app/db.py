@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS cards (
     content_hash TEXT NOT NULL,
     active INTEGER NOT NULL DEFAULT 1,
     updated_at REAL NOT NULL,
-    importance TEXT NOT NULL DEFAULT ''
+    importance TEXT NOT NULL DEFAULT '',
+    topic_importance TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS cards_sub ON cards(subtopic_id, position);
 
@@ -114,6 +115,9 @@ class Database:
         if "importance" not in cols:  # databases created before importance levels
             with self.conn:
                 self.conn.execute("ALTER TABLE cards ADD COLUMN importance TEXT NOT NULL DEFAULT ''")
+        if "topic_importance" not in cols:
+            with self.conn:
+                self.conn.execute("ALTER TABLE cards ADD COLUMN topic_importance TEXT NOT NULL DEFAULT ''")
 
     # ------------------------------------------------------------ cards
 
@@ -140,8 +144,8 @@ class Database:
                     # keep them while the dataset has none and the card text did not change.
                     """INSERT INTO cards (id, topic_id, subtopic_id, section, topic, subtopic, question,
                            answer_md, short_md, theses_json, source_url, position, content_hash,
-                           active, updated_at, importance)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)
+                           active, updated_at, importance, topic_importance)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)
                        ON CONFLICT(id) DO UPDATE SET topic_id=excluded.topic_id,
                            subtopic_id=excluded.subtopic_id, section=excluded.section,
                            topic=excluded.topic, subtopic=excluded.subtopic,
@@ -152,10 +156,11 @@ class Database:
                                         THEN cards.theses_json ELSE excluded.theses_json END,
                            source_url=excluded.source_url, position=excluded.position,
                            content_hash=excluded.content_hash, active=1,
-                           updated_at=excluded.updated_at, importance=excluded.importance""",
+                           updated_at=excluded.updated_at, importance=excluded.importance,
+                           topic_importance=excluded.topic_importance""",
                     (cid, c.topic_id, c.subtopic_id, c.section, c.topic, c.subtopic, c.question,
                      c.answer_md, c.short_md, json.dumps(c.theses, ensure_ascii=False),
-                     c.source_url, c.position, c.hash, now, c.importance),
+                     c.source_url, c.position, c.hash, now, c.importance, c.topic_importance),
                 )
             for r in self.conn.execute("SELECT id FROM cards WHERE active=1").fetchall():
                 if r["id"] not in seen:
@@ -170,6 +175,7 @@ class Database:
             subtopic=r["subtopic"], source_url=r["source_url"], position=r["position"],
             short_md=r["short_md"], theses=json.loads(r["theses_json"] or "[]"),
             importance=r["importance"] or "",
+            topic_importance=r["topic_importance"] or "",
         )
 
     def missing_theses_ids(self) -> list[str]:
@@ -204,6 +210,25 @@ class Database:
             f"""SELECT c.id FROM cards c LEFT JOIN progress p ON p.card_id=c.id
                 WHERE c.active=1 AND c.importance=?{cond} ORDER BY c.rowid""", (level,))
         return [r["id"] for r in rows.fetchall()]
+
+    def topic_hot_ids(self, topic_id: str, levels: tuple[str, ...] = ("red", "yellow"),
+                      unseen: bool | None = None) -> list[str]:
+        """Cards of one topic whose importance *within the topic* is in ``levels``."""
+        cond = ""
+        if unseen is True:
+            cond = " AND COALESCE(p.attempts,0)=0"
+        elif unseen is False:
+            cond = " AND COALESCE(p.attempts,0)>0"
+        marks = ",".join("?" * len(levels))
+        rows = self.conn.execute(
+            f"""SELECT c.id FROM cards c LEFT JOIN progress p ON p.card_id=c.id
+                WHERE c.active=1 AND c.topic_id=? AND c.topic_importance IN ({marks}){cond}
+                ORDER BY c.rowid""", (topic_id, *levels))
+        return [r["id"] for r in rows.fetchall()]
+
+    def topic_hot_counts(self, topic_id: str) -> tuple[int, int]:
+        """``(total, answered)`` of the topic's 🔴+🟡 questions."""
+        return len(self.topic_hot_ids(topic_id)), len(self.topic_hot_ids(topic_id, unseen=False))
 
     def question_list(self, topic_id: str | None = None, subtopic_id: str | None = None
                       ) -> list[tuple[str, str, str, float | None]]:

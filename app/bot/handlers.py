@@ -48,7 +48,7 @@ IMPORTANCE_HELP = (
     "Темы идут вперемешку, сначала вопросы, на которые ещё не отвечал."
 )
 
-STATUS_LABEL = {"covered": "✅", "partial": "🟡", "missed": "⚠️"}
+STATUS_LABEL = {"covered": "✅", "partial": "⚠️", "missed": "❌"}
 
 
 def fmt_score(x: float | None) -> str:
@@ -63,7 +63,7 @@ def verdict_html(v: Verdict) -> str:
     groups = {"covered": [], "partial": [], "missed": []}
     for t in v.theses:
         groups.setdefault(t.status, []).append(t)
-    titles = {"covered": "✅ <b>Раскрыто</b>", "partial": "🟡 <b>Частично</b>", "missed": "⚠️ <b>Упущено</b>"}
+    titles = {"covered": "✅ <b>Раскрыто</b>", "partial": "⚠️ <b>Частично</b>", "missed": "❌ <b>Упущено</b>"}
     for status in ("missed", "partial", "covered"):
         items = groups.get(status) or []
         if not items:
@@ -175,6 +175,8 @@ def setup_router(settings: Settings, db: Database, sessions: Sessions, llm: LLMC
         title = title or db.topic_name(topic_id, subtopic_id)
         if mode == "repeat":
             title = f"Повторение · {title}"
+        elif mode == "hot":
+            title = f"Важные · {title}"
         s = sessions.start(chat_id, Session(mode=mode, queue=queue, title=title))
         await send_card(bot, chat_id, s)
 
@@ -384,8 +386,10 @@ def setup_router(settings: Settings, db: Database, sessions: Sessions, llm: LLMC
                  stats[sid].answered if sid in stats else 0) for sid, name, n in db.subtopics(tid)]
         await q.message.edit_text(
             f"<b>{html.escape(db.topic_name(tid))}</b> — выбери подтему.\n"
-            "Вопросы идут в случайном порядке, сначала те, на которые ещё не отвечал.",
-            reply_markup=subtopics_kb(tid, rows),
+            "Вопросы идут в случайном порядке, сначала те, на которые ещё не отвечал.\n"
+            "🆕 не начато · ✅ средний балл 8+ · ⚠️ 5–8 · ❌ ниже 5\n"
+            "⭐ Важные — 🔴 и 🟡 вопросы, важность считается внутри этой темы.",
+            reply_markup=subtopics_kb(tid, rows, db.topic_hot_counts(tid)),
         )
 
     @r.callback_query(Start.filter())

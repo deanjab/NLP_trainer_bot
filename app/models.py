@@ -37,6 +37,7 @@ class Card:
     theses: list[str] = field(default_factory=list)
     # red | yellow | green | gray: how often the question comes up in interviews
     importance: str = ""
+    topic_importance: str = ""  # level within its own topic (the "Важные" subtopic)
 
     @property
     def topic_id(self) -> str:
@@ -70,6 +71,7 @@ class Card:
             "short_md": self.short_md,
             "theses": self.theses,
             "importance": self.importance,
+            "topic_importance": self.topic_importance,
         }
 
     @classmethod
@@ -85,4 +87,5 @@ class Card:
             short_md=d.get("short_md"),
             theses=list(d.get("theses") or []),
             importance=d.get("importance") or "",
+            topic_importance=d.get("topic_importance") or "",
         )
